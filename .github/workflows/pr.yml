@@ -189,7 +189,6 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
       - run: bun run front
-      - run: go generate ./...
       - run: go test ./...
 
   build:

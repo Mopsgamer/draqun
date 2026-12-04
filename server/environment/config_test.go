@@ -1,12 +1,54 @@
 package environment
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 )
+
+func TestLoadMetaUsesLinkerGitInfo(t *testing.T) {
+	oldHash, oldHashLong, oldBranch := GitHash, GitHashLong, GitBranch
+	oldGitJson, oldGitHubCommit, oldGitHubBranch := GitJson, GitHubCommit, GitHubBranch
+	oldPkgJson, oldGoMod := PkgJson, GoMod
+	defer func() {
+		GitHash, GitHashLong, GitBranch = oldHash, oldHashLong, oldBranch
+		GitJson, GitHubCommit, GitHubBranch = oldGitJson, oldGitHubCommit, oldGitHubBranch
+		PkgJson, GoMod = oldPkgJson, oldGoMod
+	}()
+
+	GitHash = "abc123"
+	GitHashLong = "abc123456789"
+	GitBranch = "feature/example"
+	GitHubCommit = ""
+	GitHubBranch = ""
+
+	LoadMeta(fstest.MapFS{
+		"package.json": &fstest.MapFile{Data: []byte(`{"name":"draqun","version":"1.0.0"}`)},
+		"go.mod":       &fstest.MapFile{Data: []byte("module github.com/Mopsgamer/draqun\n\ngo 1.25.0\n")},
+	})
+
+	if GitJson != (GitInfo{Hash: GitHash, HashLong: GitHashLong, Branch: GitBranch}) {
+		t.Fatalf("unexpected git info: %#v", GitJson)
+	}
+	if GitHubCommit != GitHubRepo+"/commit/"+GitHashLong {
+		t.Fatalf("unexpected commit URL: %q", GitHubCommit)
+	}
+	if GitHubBranch != GitHubRepo+"/tree/"+GitBranch {
+		t.Fatalf("unexpected branch URL: %q", GitHubBranch)
+	}
+
+	data, err := json.Marshal(GitJson)
+	if err != nil {
+		t.Fatalf("marshal git info: %v", err)
+	}
+	if string(data) != `{"hash":"abc123","hashLong":"abc123456789","branch":"feature/example"}` {
+		t.Fatalf("unexpected git info JSON: %s", data)
+	}
+}
 
 func TestEnsureEnvFileConcurrentCreation(t *testing.T) {
 	path := filepath.Join(t.TempDir(), ".env")

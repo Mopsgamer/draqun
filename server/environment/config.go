@@ -57,19 +57,23 @@ type PackageJson struct {
 
 type GitInfo struct {
 	Hash     string `json:"hash"`
-	HashLong string `json:"hashlong"`
+	HashLong string `json:"hashLong"`
 	Branch   string `json:"branch"`
 }
 
 func LoadMeta(embedFS fs.FS) {
 	PkgJson, _ = getJson[PackageJson](embedFS, "package.json")
-	GitJson, _ = getJson[GitInfo](embedFS, DistFolder+"/git.json")
+	GitJson = GitInfo{
+		Hash:     GitHash,
+		HashLong: GitHashLong,
+		Branch:   GitBranch,
+	}
 	GoMod, _ = getGoMod(embedFS)
 
-	if GitJson.HashLong != "" {
+	if GitJson.HashLong != "" && GitJson.HashLong != "unknown" {
 		GitHubCommit = GitHubRepo + "/commit/" + GitJson.HashLong
 	}
-	if GitJson.Branch != "" {
+	if GitJson.Branch != "" && GitJson.Branch != "unknown" {
 		GitHubBranch = GitHubRepo + "/tree/" + GitJson.Branch
 	}
 }
