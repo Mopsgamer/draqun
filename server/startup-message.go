@@ -8,14 +8,14 @@ import (
 )
 
 func hashString() string {
-	if environment.GitJson.Hash == "" {
+	if environment.GitJson.Hash == "" || environment.GitJson.Hash == "unknown" {
 		return ""
 	}
 	return color.New(color.Faint).Sprint(link(environment.GitHubCommit, environment.GitJson.Hash))
 }
 
 func branchString() string {
-	if environment.GitJson.Branch == "" {
+	if environment.GitJson.Branch == "" || environment.GitJson.Branch == "unknown" {
 		return ""
 	}
 	return color.RGB(100, 0, 180).Sprint(link(environment.GitHubBranch, environment.GitJson.Branch))

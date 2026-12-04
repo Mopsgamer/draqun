@@ -1,7 +1,6 @@
 import { distFolder, logServerComp } from "./constants.ts";
 import { resolve } from "@jsr/std__path/resolve";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import fs from "node:fs/promises";
 
 export type BinaryInfo = {
 	fileName: string;
@@ -64,22 +63,18 @@ async function runGo(
 	});
 }
 
-async function generateGitJson(): Promise<void> {
-	try {
-		const git = (args: string[]) => {
-			const res = spawnSync("git", args, { encoding: "utf-8" });
-			return res.stdout ? res.stdout.trim() : "";
-		};
-		const data = {
-			hash: git(["rev-parse", "--short", "HEAD"]),
-			hashLong: git(["rev-parse", "HEAD"]),
-			branch: git(["rev-parse", "--abbrev-ref", "HEAD"]),
-		};
-		await fs.mkdir(distFolder, { recursive: true });
-		await fs.writeFile(`${distFolder}/git.json`, JSON.stringify(data), "utf-8");
-	} catch {
-		// Ignore if git is not available
-	}
+function gitMetadata(): [hash: string, hashLong: string, branch: string] {
+	const git = (args: string[]): string => {
+		const result = spawnSync("git", args, { encoding: "utf-8" });
+		return result.status === 0 && result.stdout
+			? result.stdout.trim() || "unknown"
+			: "unknown";
+	};
+	return [
+		git(["rev-parse", "--short", "HEAD"]),
+		git(["rev-parse", "HEAD"]),
+		git(["rev-parse", "--abbrev-ref", "HEAD"]),
+	];
 }
 
 export async function compile(
@@ -106,16 +101,24 @@ export async function compile(
 		...process.env,
 	};
 
-	await generateGitJson();
-
-	const generated = await runGo(
-		["generate", "./..."],
-		env as Record<string, string>,
-	);
-	if (!generated) return false;
+	const [hash, hashLong, branch] = gitMetadata();
+	const ldflags = [
+		`-X=github.com/Mopsgamer/draqun/server/environment.GitHash=${hash}`,
+		`-X=github.com/Mopsgamer/draqun/server/environment.GitHashLong=${hashLong}`,
+		`-X=github.com/Mopsgamer/draqun/server/environment.GitBranch=${branch}`,
+	].join(" ");
 
 	const built = await runGo(
-		["build", "-tags", dev ? "lite" : "prod", "-o", filePath, "."],
+		[
+			"build",
+			"-tags",
+			dev ? "lite" : "prod",
+			"-ldflags",
+			ldflags,
+			"-o",
+			filePath,
+			".",
+		],
 		{
 			...env,
 			GOOS: os,
