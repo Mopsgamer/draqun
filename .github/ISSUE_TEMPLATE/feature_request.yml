@@ -1,7 +1,6 @@
 name: Feature/Improvement Request
 description: Suggest a new feature or improvement.
-title: "feat: "
-labels: ["enhancement"]
+type: Feature
 body:
   - type: input
     id: summary

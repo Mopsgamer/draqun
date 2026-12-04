@@ -1,7 +1,6 @@
 name: Question
 description: Ask a question about the project.
-title: "qa: "
-labels: ["question"]
+type: Task
 body:
   - type: input
     id: question

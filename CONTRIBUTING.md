@@ -109,17 +109,18 @@ Format: `type(scope): description`
 
 **Examples:**
 
-- `fix: resolve search pagination issue`
-- `feat: add package version comparison`
-- `fix(i18n): update French translations`
-- `chore(deps): update esbuild to v0.8`
+- `fix: Resolve search pagination issue`
+- `feat: Add package version comparison`
+- `fix(i18n): Update French translations`
+- `chore(deps): Update esbuild to v0.8`
 
 Where front end changes are made, please include before and after screenshots in
 your pull request description.
 
 > [!NOTE]
-> Use lowercase letters in your pull request title. Individual commit messages
-> within your PR don't need to follow this format since they'll be squashed.
+> Capitalize the first word after the prefix (e.g. `fix: Resolve ...`). Individual
+> commit messages within your PR don't need to follow this format since they'll be
+> squashed.
 
 ## About releases
 
