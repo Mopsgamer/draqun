@@ -63,6 +63,7 @@ let activePid: number | undefined;
 let isBuildingOrStarting = false;
 let buildPending = false;
 let pendingReason = "";
+let lastBuildStartedAt = 0;
 
 async function killActiveProcess(): Promise<void> {
 	if (activePid) {
@@ -93,6 +94,7 @@ async function rebuildAndRun(reason?: string): Promise<boolean> {
 			buildPending = false;
 			await killActiveProcess();
 
+			lastBuildStartedAt = Date.now();
 			const child = (await compileTask(true, true)) as ChildProcess | false;
 			if (buildPending) {
 				if (child && child.pid) {
@@ -133,16 +135,40 @@ async function watchAndRestart(): Promise<void> {
 	}
 
 	let timeout: NodeJS.Timeout | undefined;
+	const deletedPaths = new Set<string>();
+	let pendingPath = "";
 
 	for (const watchPath of watchPaths) {
 		if (!existsSync(watchPath)) continue;
+		const watchIsDirectory = fsSync.statSync(watchPath).isDirectory();
 
 		fsSync.watch(watchPath, { recursive: true }, (_eventType, filename) => {
 			if (!filename) return;
+			const changedPath = watchIsDirectory
+				? path.resolve(watchPath, filename)
+				: path.resolve(watchPath);
+			let changed = false;
+			try {
+				changed =
+					fsSync.statSync(changedPath).mtimeMs >= lastBuildStartedAt;
+				deletedPaths.delete(changedPath);
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+					changed = !deletedPaths.has(changedPath);
+					deletedPaths.add(changedPath);
+				} else {
+					logDevelopment.error(
+						`Failed to check watched file '${changedPath}': ${error}`,
+					);
+					return;
+				}
+			}
+			if (!changed) return;
 
+			pendingPath = changedPath;
 			clearTimeout(timeout);
 			timeout = setTimeout(async () => {
-				const reason = `change in ${path.join(watchPath, filename)}`;
+				const reason = `change in ${path.relative(process.cwd(), pendingPath)}`;
 				logDevelopment.info("Refreshing (" + reason + ")");
 				await rebuildAndRun(reason);
 			}, 150);
