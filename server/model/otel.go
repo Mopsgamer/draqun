@@ -38,8 +38,8 @@ type otelCollector struct {
 	startTime        time.Time
 	spans            []OtelSpan
 	maxSpans         int
-	totalRequests    uint64
-	totalLatency     uint64 // in microseconds
+	totalRequests    atomic.Uint64
+	totalLatency     atomic.Uint64 // in microseconds
 	uniqueErrorSpans []OtelSpan
 	uniqueErrorMap   map[string]struct{}
 }
@@ -62,8 +62,8 @@ func generateRandomHex(bytesLen int) string {
 }
 
 func (c *otelCollector) RecordSpan(name, kind string, statusCode int, duration time.Duration, attributes map[string]string) {
-	atomic.AddUint64(&c.totalRequests, 1)
-	atomic.AddUint64(&c.totalLatency, uint64(duration.Microseconds()))
+	c.totalRequests.Add(1)
+	c.totalLatency.Add(uint64(duration.Microseconds()))
 
 	status := "OK"
 	isError := statusCode >= 400
@@ -108,8 +108,8 @@ func (c *otelCollector) GetStats() OtelStats {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
-	reqs := atomic.LoadUint64(&c.totalRequests)
-	totLat := atomic.LoadUint64(&c.totalLatency)
+	reqs := c.totalRequests.Load()
+	totLat := c.totalLatency.Load()
 
 	var avgLat float64
 	if reqs > 0 {

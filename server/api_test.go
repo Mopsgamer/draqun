@@ -125,7 +125,7 @@ func TestAPIAccountLogout(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "Logout User", "logout_usr", "logout@example.com")
+	cookie, _ := createTestUserCookie(t, "Logout User", "logout_usr", "logout@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -156,7 +156,7 @@ func TestAPIGroupLifecycle(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Creator Registers
-	cookieOwner, owner := createTestUserCookie(t, ts, "Owner User", "grp_owner", "owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Owner User", "grp_owner", "owner@example.com")
 
 	// Create Group
 	respGroupCreate, err := ts.Client.R().
@@ -206,7 +206,7 @@ func TestAPIGroupLifecycle(t *testing.T) {
 	}
 
 	// Joiner Registers and Joins Group
-	cookieJoiner, joiner := createTestUserCookie(t, ts, "Joiner User", "grp_joiner", "joiner@example.com")
+	cookieJoiner, joiner := createTestUserCookie(t, "Joiner User", "grp_joiner", "joiner@example.com")
 
 	respJoin, err := ts.Client.R().
 		SetHeader("Cookie", cookieJoiner).
@@ -332,10 +332,10 @@ func TestAPIAccountChanges(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create first user (who will own draqun group)
-	_, _ = createTestUserCookie(t, ts, "Dummy Admin", "dummy_admin", "dummy@example.com")
+	_, _ = createTestUserCookie(t, "Dummy Admin", "dummy_admin", "dummy@example.com")
 
 	// Register User to be tested
-	cookie, user := createTestUserCookie(t, ts, "Original Moniker", "change_usr", "change@example.com")
+	cookie, user := createTestUserCookie(t, "Original Moniker", "change_usr", "change@example.com")
 
 	// Change Profile (Moniker and Name)
 	respName, err := ts.Client.R().
@@ -449,7 +449,7 @@ func TestAPIMemberStatusAndList(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, user := createTestUserCookie(t, ts, "Member Status User", "status_user", "status@example.com")
+	cookie, user := createTestUserCookie(t, "Member Status User", "status_user", "status@example.com")
 	if user.IsOnline() {
 		t.Errorf("expected user to be offline initially")
 	}
@@ -484,8 +484,8 @@ func TestAPIGroupLeaveEdgeCases(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Owner and Joiner
-	cookieOwner, owner := createTestUserCookie(t, ts, "Owner User Leave", "owner_leave", "owner_leave@example.com")
-	cookieJoiner, _ := createTestUserCookie(t, ts, "Joiner User Leave", "joiner_leave", "joiner_leave@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Owner User Leave", "owner_leave", "owner_leave@example.com")
+	cookieJoiner, _ := createTestUserCookie(t, "Joiner User Leave", "joiner_leave", "joiner_leave@example.com")
 
 	group := createTestGroupDirectly(t, int64(owner.Id), "Leave Edge Group", "leave_edge_grp")
 
@@ -548,7 +548,7 @@ func TestAPIMemberJoinLeaveMemberListUpdate(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner and Create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Owner User ML", "owner_ml", "owner_ml@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Owner User ML", "owner_ml", "owner_ml@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Member List Group", "member_list_grp")
 
 	// 1. Verify owner element is present initially
@@ -567,7 +567,7 @@ func TestAPIMemberJoinLeaveMemberListUpdate(t *testing.T) {
 	}
 
 	// Register Joiner
-	cookieJoiner, joiner := createTestUserCookie(t, ts, "Joiner User ML", "joiner_ml", "joiner_ml@example.com")
+	cookieJoiner, joiner := createTestUserCookie(t, "Joiner User ML", "joiner_ml", "joiner_ml@example.com")
 	joinerElement := fmt.Sprintf("id=\"member-%d\"", joiner.Id)
 
 	// Verify joiner is NOT in group member list before joining
@@ -641,7 +641,7 @@ func TestAPIMemberJoinLeaveWebSocketBroadcast(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "WS Owner", "ws_owner", "ws_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "WS Owner", "ws_owner", "ws_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "WS Group", "ws_group")
 
 	port := ts.Listener.Addr().(*net.TCPAddr).Port
@@ -666,7 +666,7 @@ func TestAPIMemberJoinLeaveWebSocketBroadcast(t *testing.T) {
 	}
 	_ = initialMsg
 
-	cookieJoiner, joiner := createTestUserCookie(t, ts, "WS Joiner", "ws_joiner", "ws_joiner@example.com")
+	cookieJoiner, joiner := createTestUserCookie(t, "WS Joiner", "ws_joiner", "ws_joiner@example.com")
 
 	// 1. Joiner joins group
 	respJoin, err := ts.Client.R().
@@ -717,8 +717,8 @@ func TestAPIMemberKickWebSocketRedirection(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Kick WS Owner", "kick_ws_owner", "kick_ws_owner@example.com")
-	cookieTarget, target := createTestUserCookie(t, ts, "Kick WS Target", "kick_ws_target", "kick_ws_target@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Kick WS Owner", "kick_ws_owner", "kick_ws_owner@example.com")
+	cookieTarget, target := createTestUserCookie(t, "Kick WS Target", "kick_ws_target", "kick_ws_target@example.com")
 
 	group := createTestGroupDirectly(t, int64(owner.Id), "Kick WS Group", "kick_ws_group")
 
@@ -759,7 +759,7 @@ func TestAPIMemberKickWebSocketRedirection(t *testing.T) {
 	// Target WS should receive redirect payload
 	wsConn.SetReadDeadline(time.Now().Add(5 * time.Second))
 	foundRedirect := false
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		_, msgBytes, err := wsConn.ReadMessage()
 		if err != nil {
 			break

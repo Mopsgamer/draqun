@@ -899,9 +899,10 @@ func GetTicketSubchannels(parentId uint64, statusFilter string) ([]Channel, erro
 		TableChannelRelations + ".parent_id": parentId,
 		TableChannels + ".is_deleted":        false,
 	}
-	if statusFilter == "open" {
+	switch statusFilter {
+	case "open":
 		whereEx[TableChannels+".status"] = "open"
-	} else if statusFilter == "closed" {
+	case "closed":
 		whereEx[TableChannels+".status"] = "closed"
 	}
 

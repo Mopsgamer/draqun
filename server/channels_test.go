@@ -14,7 +14,7 @@ func TestChannelsManagementAndMessaging(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner User and create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Channel Owner", "ch_owner", "ch_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Channel Owner", "ch_owner", "ch_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Channel Test Group", "channel_test_group")
 
 	// Verify group has no channels by default
@@ -247,9 +247,9 @@ func TestDirectMessagingFlow(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie1, user1 := createTestUserCookie(t, ts, "DM User One", "dm_user1", "dm_user1@example.com")
-	cookie2, user2 := createTestUserCookie(t, ts, "DM User Two", "dm_user2", "dm_user2@example.com")
-	cookie3, user3 := createTestUserCookie(t, ts, "DM User Three", "dm_user3", "dm_user3@example.com")
+	cookie1, user1 := createTestUserCookie(t, "DM User One", "dm_user1", "dm_user1@example.com")
+	cookie2, user2 := createTestUserCookie(t, "DM User Two", "dm_user2", "dm_user2@example.com")
+	cookie3, user3 := createTestUserCookie(t, "DM User Three", "dm_user3", "dm_user3@example.com")
 
 	// 1. Self DM attempt -> should fail
 	respSelfDM, err := ts.Client.R().
@@ -369,7 +369,7 @@ func TestChannelStarringAndEditing(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Star Owner", "star_owner", "star_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Star Owner", "star_owner", "star_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Star Group", "star_group")
 
 	ch := model.NewChannel("star_ch", "Star Channel", "Star description", model.ChannelTypeText)
@@ -453,8 +453,8 @@ func TestChannelStarringAndEditing(t *testing.T) {
 	}
 
 	// Non-member or unauthorized user cannot access edit page
-	_, randomUser := createTestUserCookie(t, ts, "Random Star User", "rand_star_u", "rand_star_u@example.com")
-	cookieRand, _ := createTestUserCookie(t, ts, "Random Star User 2", "rand_star_u2", "rand_star_u2@example.com")
+	_, randomUser := createTestUserCookie(t, "Random Star User", "rand_star_u", "rand_star_u@example.com")
+	cookieRand, _ := createTestUserCookie(t, "Random Star User 2", "rand_star_u2", "rand_star_u2@example.com")
 	_ = randomUser
 	respUnauthorized, err := ts.Client.R().
 		SetHeader("Cookie", cookieRand).

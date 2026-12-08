@@ -16,7 +16,7 @@ func TestServerConfigVirtualChannelAndLockdown(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create admin user (first user becomes global admin)
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Config Admin", "cfgadmin", "cfgadmin@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Config Admin", "cfgadmin", "cfgadmin@example.com")
 	draqunGroup, err := model.GetOrCreateDraqunGroup(adminUser.Id)
 	if err != nil || draqunGroup.IsEmpty() {
 		t.Fatalf("failed to get or create draqun group: %v", err)
@@ -28,7 +28,7 @@ func TestServerConfigVirtualChannelAndLockdown(t *testing.T) {
 	}
 
 	// 1. Regular user registration
-	cookieRegular, regUser := createTestUserCookie(t, ts, "Config Regular", "cfgregular", "cfgregular@example.com")
+	cookieRegular, regUser := createTestUserCookie(t, "Config Regular", "cfgregular", "cfgregular@example.com")
 	_, _ = ts.Client.R().SetHeader("Cookie", cookieRegular).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 
 	// Non-admin accessing config channel should be redirected to group page

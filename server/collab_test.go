@@ -14,7 +14,7 @@ func TestCollabVirtualSubchannels(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Collab Owner", "collab_owner", "collab_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Collab Owner", "collab_owner", "collab_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Collab Group", "collab_group")
 
 	// 1. Create a collab channel
@@ -71,7 +71,7 @@ func TestCollabVirtualSubchannels(t *testing.T) {
 	}
 
 	// 3. User 2 joins subchannel=new, should allocate room 2 (since room 1 has active participants)
-	cookieUser2, user2 := createTestUserCookie(t, ts, "Collab User 2", "collab_user2", "collab_user2@example.com")
+	cookieUser2, user2 := createTestUserCookie(t, "Collab User 2", "collab_user2", "collab_user2@example.com")
 	_, errJoinGrp := ts.Client.R().
 		SetHeader("Cookie", cookieUser2).
 		Put(fmt.Sprintf("/groups/%d/join", group.Id))

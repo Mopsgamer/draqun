@@ -143,7 +143,7 @@ func RouteFriends(app *fiber.App) {
 				}
 			}
 
-			notifStateResponse := renderNotificationStateResponseStr(app, ctx, caller)
+			notifStateResponse := renderNotificationStateResponseStr(app, caller)
 			friendsOob := renderFriendsListOob(app, ctx, caller)
 			return ctx.Type("html").SendString(notifStateResponse + friendsOob)
 		}).
@@ -165,7 +165,7 @@ func RouteFriends(app *fiber.App) {
 				_ = model.DeleteNotification(notifId, caller.Id)
 			}
 
-			notifStateResponse := renderNotificationStateResponseStr(app, ctx, caller)
+			notifStateResponse := renderNotificationStateResponseStr(app, caller)
 			friendsOob := renderFriendsListOob(app, ctx, caller)
 			return ctx.Type("html").SendString(notifStateResponse + friendsOob)
 		}).
@@ -344,7 +344,7 @@ func renderFriendsListOob(app *fiber.App, ctx fiber.Ctx, user model.User) string
 	return render.WrapOob("innerHTML:#friends-list", &s)
 }
 
-func renderNotificationStateResponseStr(app *fiber.App, ctx fiber.Ctx, user model.User) string {
+func renderNotificationStateResponseStr(app *fiber.App, user model.User) string {
 	unreadCount, _ := model.GetUnreadNotificationCount(user.Id)
 	notifications, _ := model.GetUserNotifications(user.Id, 50)
 

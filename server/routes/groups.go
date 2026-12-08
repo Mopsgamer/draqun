@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -895,13 +896,7 @@ func RouteGroups(app *fiber.App) fiber.Router {
 				}
 
 				parentIds := request.ParentIds
-				hasMainParent := false
-				for _, pid := range parentIds {
-					if pid == parentId {
-						hasMainParent = true
-						break
-					}
-				}
+				hasMainParent := slices.Contains(parentIds, parentId)
 				if !hasMainParent {
 					parentIds = append(parentIds, parentId)
 				}
@@ -1021,11 +1016,12 @@ func RouteGroups(app *fiber.App) fiber.Router {
 					return htmx.AlertGroupNotFound
 				}
 
-				if request.Status == "open" {
+				switch request.Status {
+				case "open":
 					channel.Status = "open"
 					channel.ClosedReason = ""
 					channel.DuplicateOfId = 0
-				} else if request.Status == "closed" {
+				case "closed":
 					channel.Status = "closed"
 					reason := request.ClosedReason
 					if reason != "not_planned" && reason != "duplicate" {
@@ -2412,11 +2408,12 @@ func RouteGroups(app *fiber.App) fiber.Router {
 				user := fiber.Locals[model.User](ctx, perms.LocalAuth)
 				enabledQuery := ctx.Query("enabled", "")
 				var sess *session.UserCollabSession
-				if enabledQuery == "true" {
+				switch enabledQuery {
+				case "true":
 					sess = session.CollabHub.SetCameraEnabled(user.Id, true)
-				} else if enabledQuery == "false" {
+				case "false":
 					sess = session.CollabHub.SetCameraEnabled(user.Id, false)
-				} else {
+				default:
 					sess = session.CollabHub.ToggleVideo(user.Id)
 				}
 				if sess != nil {
@@ -2453,11 +2450,12 @@ func RouteGroups(app *fiber.App) fiber.Router {
 				user := fiber.Locals[model.User](ctx, perms.LocalAuth)
 				enabledQuery := ctx.Query("enabled", "")
 				var sess *session.UserCollabSession
-				if enabledQuery == "true" {
+				switch enabledQuery {
+				case "true":
 					sess = session.CollabHub.SetScreenShared(user.Id, true)
-				} else if enabledQuery == "false" {
+				case "false":
 					sess = session.CollabHub.SetScreenShared(user.Id, false)
-				} else {
+				default:
 					sess = session.CollabHub.ToggleScreenShare(user.Id)
 				}
 				if sess != nil {
@@ -2495,11 +2493,12 @@ func RouteGroups(app *fiber.App) fiber.Router {
 				fileName := ctx.Query("filename", ctx.FormValue("filename"))
 				enabledQuery := ctx.Query("enabled", "")
 				var sess *session.UserCollabSession
-				if enabledQuery == "false" {
+				switch enabledQuery {
+				case "false":
 					sess = session.CollabHub.SetFileShared(user.Id, false, "")
-				} else if enabledQuery == "true" {
+				case "true":
 					sess = session.CollabHub.SetFileShared(user.Id, true, fileName)
-				} else {
+				default:
 					sess = session.CollabHub.ToggleFileShare(user.Id, fileName)
 				}
 				if sess != nil {
@@ -2534,7 +2533,7 @@ func RouteGroups(app *fiber.App) fiber.Router {
 			func(ctx fiber.Ctx) error {
 				group := fiber.Locals[model.Group](ctx, perms.LocalGroup)
 				user := fiber.Locals[model.User](ctx, perms.LocalAuth)
-				kbps := fiber.Query[int](ctx, "kbps", 64)
+				kbps := fiber.Query(ctx, "kbps", 64)
 				sess := session.CollabHub.SetBitrate(user.Id, kbps)
 				bind := fiber.Map{
 					"Group":         group,

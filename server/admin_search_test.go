@@ -14,12 +14,12 @@ func TestAdminSearchAndAccessBypass(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. Create global admin user (ID 1)
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "admin_search", "admin_s@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "admin_search", "admin_s@example.com")
 	assert.Equal(t, uint64(1), adminUser.Id)
 
 	// 2. Create regular user A & regular user B
-	_, userA := createTestUserCookie(t, ts, "User A", "usera_s", "usera_s@example.com")
-	cookieUserB, userB := createTestUserCookie(t, ts, "User B", "userb_s", "userb_s@example.com")
+	_, userA := createTestUserCookie(t, "User A", "usera_s", "usera_s@example.com")
+	cookieUserB, userB := createTestUserCookie(t, "User B", "userb_s", "userb_s@example.com")
 
 	// 3. Create private group owned by User A
 	grpA := model.NewGroup(
@@ -60,7 +60,7 @@ func TestAdminSearchAndAccessBypass(t *testing.T) {
 	assert.Equal(t, http.StatusOK, respDmB.StatusCode())
 
 	// Create User C who is NOT participant in DM
-	cookieUserC, userC := createTestUserCookie(t, ts, "User C", "userc_s", "userc_s@example.com")
+	cookieUserC, userC := createTestUserCookie(t, "User C", "userc_s", "userc_s@example.com")
 	_ = userC
 
 	respDmC, err := ts.Client.R().SetHeader("Cookie", cookieUserC).Get(fmt.Sprintf("/app/dm/%d", dmCh.Id))
@@ -94,7 +94,7 @@ func TestAdminSearchAndAccessBypass(t *testing.T) {
 	punisherRole, errP := model.NewRoleFromName("punisher", draqunGroup.Id)
 	assert.NoError(t, errP)
 
-	cookiePun, punUser := createTestUserCookie(t, ts, "Punisher Staff", "pun_staff", "pun_staff@example.com")
+	cookiePun, punUser := createTestUserCookie(t, "Punisher Staff", "pun_staff", "pun_staff@example.com")
 	raPun := model.RoleAssignee{
 		RoleId: punisherRole.Id,
 		UserId: punUser.Id,

@@ -82,7 +82,7 @@ func BenchmarkAPIPostMessage(b *testing.B) {
 	ts := startTestServer(b, app)
 
 	// Pre-create user & group
-	cookie, user := createTestUserCookie(b, ts, "Bench Sender", "bench_sender", "bench_sender@example.com")
+	cookie, user := createTestUserCookie(b, "Bench Sender", "bench_sender", "bench_sender@example.com")
 	_ = createTestGroupDirectly(b, int64(user.Id), "Bench Group", "bench_group")
 
 	reqMsg := ts.Client.R().

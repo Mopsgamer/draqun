@@ -15,7 +15,7 @@ func TestMultiAttachmentAndMarkdown(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Multi User", "multi_user", "multi_user@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Multi User", "multi_user", "multi_user@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Multi Group", "multi_group")
 
 	// Create channel

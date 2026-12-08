@@ -433,11 +433,10 @@ func routePagesChat(router fiber.Router) fiber.Router {
 			}
 
 			var otherUser model.User
-			if user.Id == u1.Id {
+			switch user.Id {
+			case u1.Id:
 				otherUser = u2
-			} else if user.Id == u2.Id {
-				otherUser = u1
-			} else {
+			default:
 				otherUser = u1
 			}
 

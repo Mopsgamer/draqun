@@ -17,7 +17,7 @@ var testPasswordHashOnce sync.Once
 var testPasswordHash model.PasswordHashed
 var testPasswordHashErr error
 
-func createTestUserCookie(t testing.TB, ts *TestServer, moniker, name, email string) (string, model.User) {
+func createTestUserCookie(t testing.TB, moniker, name, email string) (string, model.User) {
 	t.Helper()
 	count := userCounter.Add(1)
 	phone := fmt.Sprintf("1234567%03d", count)
@@ -190,7 +190,7 @@ func TestPageSettings(t *testing.T) {
 	}
 
 	// Authorized -> should render settings
-	cookie, _ := createTestUserCookie(t, ts, "Jane Doe", "jane", "jane@example.com")
+	cookie, _ := createTestUserCookie(t, "Jane Doe", "jane", "jane@example.com")
 
 	respAuth, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -214,7 +214,7 @@ func TestPageSettingsUserContextAndPresence(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "Settings Moniker", "settings_user", "settings_presence@example.com")
+	cookie, _ := createTestUserCookie(t, "Settings Moniker", "settings_user", "settings_presence@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -258,7 +258,7 @@ func TestPageChat(t *testing.T) {
 	}
 
 	// Authorized -> should render chat home page
-	cookie, _ := createTestUserCookie(t, ts, "Bob Alice", "bob", "bob@example.com")
+	cookie, _ := createTestUserCookie(t, "Bob Alice", "bob", "bob@example.com")
 
 	respAuth, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -283,11 +283,11 @@ func TestPageGroupJoin(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create test user and group
-	_, user := createTestUserCookie(t, ts, "Charlie Green", "charlie", "charlie@example.com")
+	_, user := createTestUserCookie(t, "Charlie Green", "charlie", "charlie@example.com")
 	_ = createTestGroupDirectly(t, int64(user.Id), "Awesome Group", "awesome_group")
 
 	// Create a second test user who will view the join page
-	cookieVisitor, _ := createTestUserCookie(t, ts, "Visitor User", "visitor", "visitor@example.com")
+	cookieVisitor, _ := createTestUserCookie(t, "Visitor User", "visitor", "visitor@example.com")
 
 	// GET group join page for existing group
 	resp, err := ts.Client.R().
@@ -331,11 +331,11 @@ func TestPageGroup(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create test user and group
-	cookieMember, userMember := createTestUserCookie(t, ts, "Alice Cooper", "alice", "alice@example.com")
+	cookieMember, userMember := createTestUserCookie(t, "Alice Cooper", "alice", "alice@example.com")
 	group := createTestGroupDirectly(t, int64(userMember.Id), "Secrets Group", "secrets_group")
 
 	// Create a second test user who is NOT a member of the group
-	cookieNonMember, _ := createTestUserCookie(t, ts, "Non Member", "nonmember", "nonmember@example.com")
+	cookieNonMember, _ := createTestUserCookie(t, "Non Member", "nonmember", "nonmember@example.com")
 
 	// Member GET group page -> should render 200 OK
 	respMember, err := ts.Client.R().
@@ -414,7 +414,7 @@ func TestPageSettingsEmail(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "User Email", "useremail", "useremail@example.com")
+	cookie, _ := createTestUserCookie(t, "User Email", "useremail", "useremail@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -438,7 +438,7 @@ func TestPageSettingsPassword(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "User Password", "userpass", "userpass@example.com")
+	cookie, _ := createTestUserCookie(t, "User Password", "userpass", "userpass@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -462,7 +462,7 @@ func TestPageSettingsPhone(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "User Phone", "userphone", "userphone@example.com")
+	cookie, _ := createTestUserCookie(t, "User Phone", "userphone", "userphone@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -486,7 +486,7 @@ func TestPageSettingsDelete(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "User Delete", "userdelete", "userdelete@example.com")
+	cookie, _ := createTestUserCookie(t, "User Delete", "userdelete", "userdelete@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -510,7 +510,7 @@ func TestPageGroupCreate(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, _ := createTestUserCookie(t, ts, "User GroupCreate", "usergc", "usergc@example.com")
+	cookie, _ := createTestUserCookie(t, "User GroupCreate", "usergc", "usergc@example.com")
 
 	resp, err := ts.Client.R().
 		SetHeader("Cookie", cookie).
@@ -534,7 +534,7 @@ func TestPageGroupSettings(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieMember, userMember := createTestUserCookie(t, ts, "Owner User", "owneruser", "owner@example.com")
+	cookieMember, userMember := createTestUserCookie(t, "Owner User", "owneruser", "owner@example.com")
 	group := createTestGroupDirectly(t, int64(userMember.Id), "Settings Group", "settings_group")
 
 	resp, err := ts.Client.R().
@@ -589,7 +589,7 @@ func TestTicketSearchPage(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookie, user := createTestUserCookie(t, ts, "Search User", "search_usr", "search_usr@example.com")
+	cookie, user := createTestUserCookie(t, "Search User", "search_usr", "search_usr@example.com")
 	group := createTestGroupDirectly(t, int64(user.Id), "Search Test Group", "search_test_group")
 
 	// Create ticket container channel and ticket subchannel

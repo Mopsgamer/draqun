@@ -14,7 +14,7 @@ func TestTicketChannelAndIssues(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner User and create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Ticket Owner", "ticket_owner", "ticket_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Ticket Owner", "ticket_owner", "ticket_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Ticket Test Group", "ticket_test_group")
 
 	// 1. Create top-level Ticket channel
@@ -413,11 +413,11 @@ func TestTicketPermissionsAndEdgeCases(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner User and create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Perm Ticket Owner", "perm_ticket_owner", "perm_ticket_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Perm Ticket Owner", "perm_ticket_owner", "perm_ticket_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Perm Ticket Group", "perm_ticket_group")
 
 	// Register Member User (Read-Only)
-	cookieReadOnly, readOnlyUser := createTestUserCookie(t, ts, "ReadOnly Member", "readonly_member", "readonly_member@example.com")
+	cookieReadOnly, readOnlyUser := createTestUserCookie(t, "ReadOnly Member", "readonly_member", "readonly_member@example.com")
 	respJoin, err := ts.Client.R().
 		SetHeader("Cookie", cookieReadOnly).
 		Put(fmt.Sprintf("/groups/%d/join", group.Id))
@@ -427,7 +427,7 @@ func TestTicketPermissionsAndEdgeCases(t *testing.T) {
 	respJoin.Close()
 
 	// Register Non-Member User
-	cookieNonMember, _ := createTestUserCookie(t, ts, "Non Member User", "non_member_user", "non_member@example.com")
+	cookieNonMember, _ := createTestUserCookie(t, "Non Member User", "non_member_user", "non_member@example.com")
 
 	// Set read permission to disable for @everyone via Permission rule
 	readOnlyPerm := model.Permission{
@@ -721,7 +721,7 @@ func TestNewValidationRules(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Setup Owner and Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Validation Owner", "val_owner", "val_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Validation Owner", "val_owner", "val_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Validation Group", "val_group")
 
 	// Create custom Role
@@ -831,7 +831,7 @@ func TestTicketChannelHeaderRefactor(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Header Owner", "header_owner", "header_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Header Owner", "header_owner", "header_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Header Test Group", "header_test_group")
 
 	// Create Ticket Channel
@@ -958,14 +958,14 @@ func TestPrivateSupportTicketAccessControl(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. First user registration automatically creates Draqun group
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "admin_user", "admin@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "admin_user", "admin@example.com")
 	draqunGroup, err := model.NewGroupFromName("draqun")
 	if err != nil || draqunGroup.IsEmpty() {
 		t.Fatalf("expected draqun group to be created on first registration: %v", err)
 	}
 
 	// 2. Register Support User and assign support role
-	cookieSupport, supportUser := createTestUserCookie(t, ts, "Support User", "support_user", "supp@example.com")
+	cookieSupport, supportUser := createTestUserCookie(t, "Support User", "support_user", "supp@example.com")
 	respJoinSupp, _ := ts.Client.R().SetHeader("Cookie", cookieSupport).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinSupp.Close()
 
@@ -977,11 +977,11 @@ func TestPrivateSupportTicketAccessControl(t *testing.T) {
 	_ = ra.Insert()
 
 	// 3. Register Regular User A and Regular User B
-	cookieUserA, userA := createTestUserCookie(t, ts, "Regular User A", "user_a", "usera@example.com")
+	cookieUserA, userA := createTestUserCookie(t, "Regular User A", "user_a", "usera@example.com")
 	respJoinA, _ := ts.Client.R().SetHeader("Cookie", cookieUserA).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinA.Close()
 
-	cookieUserB, userB := createTestUserCookie(t, ts, "Regular User B", "user_b", "userb@example.com")
+	cookieUserB, userB := createTestUserCookie(t, "Regular User B", "user_b", "userb@example.com")
 	respJoinB, _ := ts.Client.R().SetHeader("Cookie", cookieUserB).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinB.Close()
 
@@ -1145,10 +1145,10 @@ func TestMoveTicketToOtherTicketChannel(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Move Owner", "move_owner", "move_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Move Owner", "move_owner", "move_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Move Test Group", "move_test_group")
 
-	cookieOther, otherUser := createTestUserCookie(t, ts, "Other User", "other_user", "other_user@example.com")
+	cookieOther, otherUser := createTestUserCookie(t, "Other User", "other_user", "other_user@example.com")
 	memberOther := model.NewMember(group.Id, otherUser.Id, otherUser.Moniker)
 	_ = memberOther.Insert()
 
@@ -1325,14 +1325,14 @@ func TestInternalChannelAccessAndSidebarVisibility(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. First user registration automatically creates Draqun group
-	cookieAdmin, _ := createTestUserCookie(t, ts, "Admin Staff", "admin_staff", "admin_staff@example.com")
+	cookieAdmin, _ := createTestUserCookie(t, "Admin Staff", "admin_staff", "admin_staff@example.com")
 	draqunGroup, err := model.NewGroupFromName("draqun")
 	if err != nil || draqunGroup.IsEmpty() {
 		t.Fatalf("expected draqun group to be created on first registration: %v", err)
 	}
 
 	// 2. Register Support User and assign support role
-	cookieSupport, supportUser := createTestUserCookie(t, ts, "Support Staff", "supp_staff", "supp_staff@example.com")
+	cookieSupport, supportUser := createTestUserCookie(t, "Support Staff", "supp_staff", "supp_staff@example.com")
 	respJoinSupp, _ := ts.Client.R().SetHeader("Cookie", cookieSupport).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinSupp.Close()
 
@@ -1344,7 +1344,7 @@ func TestInternalChannelAccessAndSidebarVisibility(t *testing.T) {
 	_ = ra.Insert()
 
 	// 3. Register Regular User
-	cookieRegular, _ := createTestUserCookie(t, ts, "Ordinary Member", "ordinary_member", "ordinary_member@example.com")
+	cookieRegular, _ := createTestUserCookie(t, "Ordinary Member", "ordinary_member", "ordinary_member@example.com")
 	respJoinReg, _ := ts.Client.R().SetHeader("Cookie", cookieRegular).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinReg.Close()
 
@@ -1431,18 +1431,18 @@ func TestAPIAccessControlForPrivateChannelsAndTickets(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. Admin creates Draqun group
-	cookieAdmin, _ := createTestUserCookie(t, ts, "API Admin User", "api_admin", "api_admin@example.com")
+	cookieAdmin, _ := createTestUserCookie(t, "API Admin User", "api_admin", "api_admin@example.com")
 	draqunGroup, err := model.NewGroupFromName("draqun")
 	if err != nil || draqunGroup.IsEmpty() {
 		t.Fatalf("expected draqun group to be created on first registration: %v", err)
 	}
 
 	// 2. Register Regular User A and Regular User B
-	cookieUserA, userA := createTestUserCookie(t, ts, "API User A", "api_user_a", "api_usera@example.com")
+	cookieUserA, userA := createTestUserCookie(t, "API User A", "api_user_a", "api_usera@example.com")
 	respJoinA, _ := ts.Client.R().SetHeader("Cookie", cookieUserA).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinA.Close()
 
-	cookieUserB, userB := createTestUserCookie(t, ts, "API User B", "api_user_b", "api_userb@example.com")
+	cookieUserB, userB := createTestUserCookie(t, "API User B", "api_user_b", "api_userb@example.com")
 	respJoinB, _ := ts.Client.R().SetHeader("Cookie", cookieUserB).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 	respJoinB.Close()
 

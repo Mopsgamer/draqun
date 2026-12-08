@@ -14,7 +14,7 @@ func TestOtelChannelAccessAndMetrics(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create admin user (first user gets Draqun group admin)
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "OTel Admin", "oteladmin", "oteladmin@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "OTel Admin", "oteladmin", "oteladmin@example.com")
 	draqunGroup, err := model.GetOrCreateDraqunGroup(adminUser.Id)
 	if err != nil || draqunGroup.IsEmpty() {
 		t.Fatalf("failed to get or create draqun group: %v", err)
@@ -26,7 +26,7 @@ func TestOtelChannelAccessAndMetrics(t *testing.T) {
 	}
 
 	// 1. Regular user registration
-	cookieRegular, regUser := createTestUserCookie(t, ts, "OTel Regular", "otelregular", "otelregular@example.com")
+	cookieRegular, regUser := createTestUserCookie(t, "OTel Regular", "otelregular", "otelregular@example.com")
 	_, _ = ts.Client.R().SetHeader("Cookie", cookieRegular).Put(fmt.Sprintf("/groups/%d/join", draqunGroup.Id))
 
 	// Non-admin accessing otel channel should be redirected to group page

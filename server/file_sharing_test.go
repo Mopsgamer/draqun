@@ -16,7 +16,7 @@ func TestFileSharingFunctionality(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "File User", "file_user", "file_user@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "File User", "file_user", "file_user@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "File Sharing Group", "files_group")
 
 	// Create main text channel

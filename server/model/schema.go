@@ -84,8 +84,8 @@ func runSchemaMigrations() error {
 				return fmt.Errorf("failed to read migration file %s: %w", m.file, err)
 			}
 
-			statements := strings.Split(string(content), ";")
-			for _, stmt := range statements {
+			statements := strings.SplitSeq(string(content), ";")
+			for stmt := range statements {
 				stmt = strings.TrimSpace(stmt)
 				if stmt == "" {
 					continue

@@ -16,7 +16,7 @@ func TestPermissionsEndpointsAndHTMXFlows(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner User and create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Perm Route Owner", "perm_route_owner", "perm_route_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Perm Route Owner", "perm_route_owner", "perm_route_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Perm Endpoints Group", "perm_endpoints_group")
 
 	// Create a text channel
@@ -39,7 +39,7 @@ func TestPermissionsEndpointsAndHTMXFlows(t *testing.T) {
 	}
 
 	// Register Member User
-	cookieMember, memberUser := createTestUserCookie(t, ts, "Perm Route Member", "perm_route_member", "perm_route_member@example.com")
+	cookieMember, memberUser := createTestUserCookie(t, "Perm Route Member", "perm_route_member", "perm_route_member@example.com")
 	respJoin, err := ts.Client.R().
 		SetHeader("Cookie", cookieMember).
 		Put(fmt.Sprintf("/groups/%d/join", group.Id))
@@ -274,7 +274,7 @@ func TestPrivateGroupJoinSecurity(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create owner and private group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Private Group Owner", "priv_owner", "priv_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Private Group Owner", "priv_owner", "priv_owner@example.com")
 	_ = cookieOwner
 	privGroup := model.NewGroup(owner.Id, "Private Group", "priv_group", model.GroupModePrivate, "", "Private test group", "")
 	if err := privGroup.Insert(); err != nil {
@@ -282,7 +282,7 @@ func TestPrivateGroupJoinSecurity(t *testing.T) {
 	}
 
 	// Create another user
-	cookieAttacker, attacker := createTestUserCookie(t, ts, "Attacker User", "attacker_user", "attacker@example.com")
+	cookieAttacker, attacker := createTestUserCookie(t, "Attacker User", "attacker_user", "attacker@example.com")
 	_ = attacker
 
 	// Attempt to join private group directly via PUT /groups/:group_id/join
@@ -309,7 +309,7 @@ func TestSearchEndpointsQueryFallbacks(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Search Fallback Owner", "search_owner", "search_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Search Fallback Owner", "search_owner", "search_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Search Group", "search_group")
 
 	// GET /groups/:id/members/search with query string
@@ -373,7 +373,7 @@ func TestSuspendedUserTokenAuthFailure(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create user and get session cookie
-	cookie, user := createTestUserCookie(t, ts, "Suspended User Auth", "susp_user_auth", "susp_auth@example.com")
+	cookie, user := createTestUserCookie(t, "Suspended User Auth", "susp_user_auth", "susp_auth@example.com")
 
 	// Suspend the user
 	user.IsSuspended = true
@@ -400,7 +400,7 @@ func TestSlidingTokenRefresh(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Create user
-	_, user := createTestUserCookie(t, ts, "Sliding Refresh User", "sliding_user", "sliding@example.com")
+	_, user := createTestUserCookie(t, "Sliding Refresh User", "sliding_user", "sliding@example.com")
 
 	// Create a JWT token with expiration time in 1 hour (less than half of lifespan)
 	claims := jwt.MapClaims{

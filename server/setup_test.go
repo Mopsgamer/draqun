@@ -133,7 +133,7 @@ func runTestShards(flags []string) int {
 
 func testNames(output []byte) []string {
 	var names []string
-	for _, line := range strings.Split(string(output), "\n") {
+	for line := range strings.SplitSeq(string(output), "\n") {
 		name := strings.TrimSpace(line)
 		if (strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Example")) && !strings.ContainsAny(name, " \t") {
 			names = append(names, name)

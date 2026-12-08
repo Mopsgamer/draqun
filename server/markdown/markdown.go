@@ -310,7 +310,7 @@ func (r *customHTMLRenderer) renderFencedCodeBlock(w util.BufWriter, source []by
 
 	var codeBuf bytes.Buffer
 	l := n.Lines().Len()
-	for i := 0; i < l; i++ {
+	for i := range l {
 		line := n.Lines().At(i)
 		codeBuf.Write(line.Value(source))
 	}
@@ -332,7 +332,7 @@ func (r *customHTMLRenderer) renderCodeBlock(w util.BufWriter, source []byte, no
 	n := node.(*ast.CodeBlock)
 	var codeBuf bytes.Buffer
 	l := n.Lines().Len()
-	for i := 0; i < l; i++ {
+	for i := range l {
 		line := n.Lines().At(i)
 		codeBuf.Write(line.Value(source))
 	}

@@ -57,11 +57,9 @@ func TestEnsureEnvFileConcurrentCreation(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make(chan error, workers)
 	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			errs <- ensureEnvFile(path)
-		}()
+		})
 	}
 	wg.Wait()
 	close(errs)

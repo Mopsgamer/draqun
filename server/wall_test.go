@@ -15,7 +15,7 @@ func TestWallChannelSavingAndMultiAttachments(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Wall User", "wall_user", "wall_user@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Wall User", "wall_user", "wall_user@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Wall Group", "wall_group")
 
 	// 1. Create a wall channel

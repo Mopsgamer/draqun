@@ -14,8 +14,8 @@ func TestNotificationAndMentions(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. Setup users and group
-	cookie1, user1 := createTestUserCookie(t, ts, "Notif User One", "notif_user1", "notif_user1@example.com")
-	cookie2, user2 := createTestUserCookie(t, ts, "Notif User Two", "notif_user2", "notif_user2@example.com")
+	cookie1, user1 := createTestUserCookie(t, "Notif User One", "notif_user1", "notif_user1@example.com")
+	cookie2, user2 := createTestUserCookie(t, "Notif User Two", "notif_user2", "notif_user2@example.com")
 
 	group := createTestGroupDirectly(t, int64(user1.Id), "Notif Group", "notif_group")
 

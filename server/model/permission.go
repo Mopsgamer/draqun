@@ -1,6 +1,8 @@
 package model
 
 import (
+	"slices"
+
 	"github.com/Mopsgamer/draqun/server/htmx"
 	"github.com/doug-martin/goqu/v9"
 )
@@ -255,13 +257,7 @@ func GetUserPermissionLevel(groupId, userId, channelId uint64, permName PermName
 	}
 	everyoneRole, errEveryone := NewRoleFromName("@everyone", groupId)
 	if errEveryone == nil && !everyoneRole.IsEmpty() {
-		alreadyHas := false
-		for _, rid := range roleIds {
-			if rid == everyoneRole.Id {
-				alreadyHas = true
-				break
-			}
-		}
+		alreadyHas := slices.Contains(roleIds, everyoneRole.Id)
 		if !alreadyHas {
 			roleIds = append(roleIds, everyoneRole.Id)
 		}
@@ -312,11 +308,8 @@ func GetUserPermissionLevel(groupId, userId, channelId uint64, permName PermName
 				}
 				if !userRoleMatch && hasRoleAttachments {
 					for _, r := range p.Roles {
-						for _, rid := range roleIds {
-							if r.Id == rid {
-								userRoleMatch = true
-								break
-							}
+						if slices.Contains(roleIds, r.Id) {
+							userRoleMatch = true
 						}
 						if userRoleMatch {
 							break

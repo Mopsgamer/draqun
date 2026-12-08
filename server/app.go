@@ -104,8 +104,7 @@ func newApp(embedFS fs.FS, clientEmbedded, requestLogging, reloadTemplates bool)
 
 		status := ctx.Response().StatusCode()
 		if err != nil {
-			var fiberErr *fiber.Error
-			if errors.As(err, &fiberErr) {
+			if fiberErr, ok := errors.AsType[*fiber.Error](err); ok {
 				status = fiberErr.Code
 			} else {
 				status = fiber.StatusInternalServerError

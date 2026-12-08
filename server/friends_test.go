@@ -14,9 +14,9 @@ func TestFriendRequestsAndFriendList(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// 1. Create test users
-	cookie1, user1 := createTestUserCookie(t, ts, "Alice Tester", "alice_test", "alice@example.com")
-	cookie2, user2 := createTestUserCookie(t, ts, "Bob Tester", "bob_test", "bob@example.com")
-	cookie3, user3 := createTestUserCookie(t, ts, "Charlie Tester", "charlie_test", "charlie@example.com")
+	cookie1, user1 := createTestUserCookie(t, "Alice Tester", "alice_test", "alice@example.com")
+	cookie2, user2 := createTestUserCookie(t, "Bob Tester", "bob_test", "bob@example.com")
+	cookie3, user3 := createTestUserCookie(t, "Charlie Tester", "charlie_test", "charlie@example.com")
 
 	// 2. Test self friend request prevention
 	respSelf, err := ts.Client.R().

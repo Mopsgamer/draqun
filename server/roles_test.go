@@ -14,7 +14,7 @@ func TestRolesManagementAndModerationPages(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register Owner User and create Group
-	cookieOwner, owner := createTestUserCookie(t, ts, "Owner User", "role_owner", "role_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Owner User", "role_owner", "role_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Roles Test Group", "roles_test_group")
 
 	// Create a text channel for the test group
@@ -27,7 +27,7 @@ func TestRolesManagementAndModerationPages(t *testing.T) {
 	}
 
 	// Register Second User (Member/Target)
-	cookieMember, memberUser := createTestUserCookie(t, ts, "Member User", "role_member", "role_member@example.com")
+	cookieMember, memberUser := createTestUserCookie(t, "Member User", "role_member", "role_member@example.com")
 
 	// Member joins group
 	respJoin, err := ts.Client.R().
@@ -389,7 +389,7 @@ func TestEveryoneRoleProtection(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Everyone Owner", "everyone_owner", "everyone_owner@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Everyone Owner", "everyone_owner", "everyone_owner@example.com")
 	group := createTestGroupDirectly(t, int64(owner.Id), "Everyone Test Group", "everyone_test_group")
 
 	everyoneRole := group.Everyone()

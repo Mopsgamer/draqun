@@ -27,7 +27,7 @@ func (nick Moniker) Value() (driver.Value, error) {
 	return EncryptStringDeterministically(string(nick))
 }
 
-func (nick *Moniker) Scan(src interface{}) error {
+func (nick *Moniker) Scan(src any) error {
 	if src == nil {
 		*nick = ""
 		return nil
@@ -66,7 +66,7 @@ func (name Name) Value() (driver.Value, error) {
 	return EncryptStringDeterministically(string(name))
 }
 
-func (name *Name) Scan(src interface{}) error {
+func (name *Name) Scan(src any) error {
 	if src == nil {
 		*name = ""
 		return nil
@@ -105,7 +105,7 @@ func (email Email) Value() (driver.Value, error) {
 	return EncryptStringDeterministically(string(email))
 }
 
-func (email *Email) Scan(src interface{}) error {
+func (email *Email) Scan(src any) error {
 	if src == nil {
 		*email = ""
 		return nil
@@ -232,7 +232,7 @@ func (tp TimePast) Value() (driver.Value, error) {
 	return t.Format(time.RFC3339Nano), nil
 }
 
-func (tp *TimePast) Scan(src interface{}) error {
+func (tp *TimePast) Scan(src any) error {
 	if src == nil {
 		*tp = TimePast(time.Time{})
 		return nil
@@ -283,7 +283,7 @@ func (tp TimeFuture) Value() (driver.Value, error) {
 	return t.Format(time.RFC3339), nil
 }
 
-func (tf *TimeFuture) Scan(src interface{}) error {
+func (tf *TimeFuture) Scan(src any) error {
 	if src == nil {
 		*tf = TimeFuture(time.Time{})
 		return nil

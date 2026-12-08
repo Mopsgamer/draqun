@@ -13,8 +13,8 @@ func TestReportingFlow(t *testing.T) {
 	ts := startTestServer(t, app)
 
 	// Register test users and group
-	cookieReporter, reporter := createTestUserCookie(t, ts, "Reporter User", "reporter_usr", "reporter@example.com")
-	_, reportedUser := createTestUserCookie(t, ts, "Reported User", "reported_usr", "reported@example.com")
+	cookieReporter, reporter := createTestUserCookie(t, "Reporter User", "reporter_usr", "reporter@example.com")
+	_, reportedUser := createTestUserCookie(t, "Reported User", "reported_usr", "reported@example.com")
 	group := createTestGroupDirectly(t, int64(reportedUser.Id), "Reported Group", "reported_group")
 
 	// Create a test channel in group

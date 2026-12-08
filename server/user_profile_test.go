@@ -13,8 +13,8 @@ func TestUserProfileModal(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser", "admin@example.com")
-	_, targetUser := createTestUserCookie(t, ts, "Target User", "targetuser", "target@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser", "admin@example.com")
+	_, targetUser := createTestUserCookie(t, "Target User", "targetuser", "target@example.com")
 
 	// Ensure admin has Draqun Admin status by creating/getting draqun group with adminUser as owner
 	_, _ = model.GetOrCreateDraqunGroup(adminUser.Id)
@@ -52,8 +52,8 @@ func TestUserResetAvatarAndMoniker(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser2", "admin2@example.com")
-	_, targetUser := createTestUserCookie(t, ts, "Bad Moniker", "badmoniker", "bad@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser2", "admin2@example.com")
+	_, targetUser := createTestUserCookie(t, "Bad Moniker", "badmoniker", "bad@example.com")
 
 	_, _ = model.GetOrCreateDraqunGroup(adminUser.Id)
 
@@ -124,8 +124,8 @@ func TestUserAccountSuspension(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser3", "admin3@example.com")
-	_, targetUser := createTestUserCookie(t, ts, "Spammer User", "spammer", "spammer@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser3", "admin3@example.com")
+	_, targetUser := createTestUserCookie(t, "Spammer User", "spammer", "spammer@example.com")
 
 	group, _ := model.GetOrCreateDraqunGroup(adminUser.Id)
 
@@ -180,8 +180,8 @@ func TestUserAccountLockdown(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser4", "admin4@example.com")
-	cookieTarget, targetUser := createTestUserCookie(t, ts, "Hacked User", "hacked", "hacked@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser4", "admin4@example.com")
+	cookieTarget, targetUser := createTestUserCookie(t, "Hacked User", "hacked", "hacked@example.com")
 
 	_, _ = model.GetOrCreateDraqunGroup(adminUser.Id)
 
@@ -255,7 +255,7 @@ func TestIPBlocking(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser5", "admin5@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser5", "admin5@example.com")
 	_, _ = model.GetOrCreateDraqunGroup(adminUser.Id)
 
 	// Attempt to block 127.0.0.1 -> should fail / return error
@@ -325,8 +325,8 @@ func TestBannedUserRedirectAndJoinPageReason(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "adminuser6", "admin6@example.com")
-	cookieTarget, targetUser := createTestUserCookie(t, ts, "Banned User", "banneduser", "banned@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "adminuser6", "admin6@example.com")
+	cookieTarget, targetUser := createTestUserCookie(t, "Banned User", "banneduser", "banned@example.com")
 
 	group := createTestGroupDirectly(t, int64(adminUser.Id), "Secret Group", "secret_group")
 
@@ -404,7 +404,7 @@ func TestBannedUserRedirectAndJoinPageReason(t *testing.T) {
 	}
 
 	// Test banning without a reason -> should NOT display Reason: on join page or in notification
-	_, noReasonUser := createTestUserCookie(t, ts, "NoReason User", "noreasonuser", "noreason@example.com")
+	_, noReasonUser := createTestUserCookie(t, "NoReason User", "noreasonuser", "noreason@example.com")
 	respBanNoReason, err := ts.Client.R().
 		SetHeader("Cookie", cookieAdmin).
 		SetFormDataWithMap(map[string]string{
@@ -417,7 +417,7 @@ func TestBannedUserRedirectAndJoinPageReason(t *testing.T) {
 	defer respBanNoReason.Close()
 
 	respJoinNoReason, err := ts.Client.R().
-		SetHeader("Cookie", createTestUserCookieHeader(t, ts, noReasonUser)).
+		SetHeader("Cookie", createTestUserCookieHeader(noReasonUser)).
 		Get(fmt.Sprintf("/app/groups/join/%s", group.Name))
 	if err != nil {
 		t.Fatalf("GET /groups/join/:name failed: %v", err)
@@ -444,7 +444,7 @@ func TestBannedUserRedirectAndJoinPageReason(t *testing.T) {
 	}
 }
 
-func createTestUserCookieHeader(t *testing.T, ts *TestServer, user model.User) string {
+func createTestUserCookieHeader(user model.User) string {
 	token, _ := user.GenerateToken()
 	return fmt.Sprintf("Authorization=%s", token)
 }
@@ -453,8 +453,8 @@ func TestSuspendedLoginAlertNoReason(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieAdmin, adminUser := createTestUserCookie(t, ts, "Admin User", "admin_susp", "admin_susp@example.com")
-	_, targetUser := createTestUserCookie(t, ts, "Suspended User", "susp_user", "susp@example.com")
+	cookieAdmin, adminUser := createTestUserCookie(t, "Admin User", "admin_susp", "admin_susp@example.com")
+	_, targetUser := createTestUserCookie(t, "Suspended User", "susp_user", "susp@example.com")
 
 	_, _ = model.GetOrCreateDraqunGroup(adminUser.Id)
 
@@ -496,8 +496,8 @@ func TestMemberKickWithoutReasonNotification(t *testing.T) {
 	app := testSetupApp(t)
 	ts := startTestServer(t, app)
 
-	cookieOwner, owner := createTestUserCookie(t, ts, "Kick Owner", "kick_owner", "kick_owner@example.com")
-	cookieTarget, target := createTestUserCookie(t, ts, "Kicked Target", "kick_target", "kick_target@example.com")
+	cookieOwner, owner := createTestUserCookie(t, "Kick Owner", "kick_owner", "kick_owner@example.com")
+	cookieTarget, target := createTestUserCookie(t, "Kicked Target", "kick_target", "kick_target@example.com")
 
 	group := createTestGroupDirectly(t, int64(owner.Id), "Kick Test Group", "kick_test_group")
 
@@ -579,7 +579,7 @@ func TestDuplicatePhoneValidation(t *testing.T) {
 	}
 
 	// User 2 registers with unique phone
-	cookie2, user2 := createTestUserCookie(t, ts, "Phone User Two", "phone_usr2", "phone2@example.com")
+	cookie2, user2 := createTestUserCookie(t, "Phone User Two", "phone_usr2", "phone2@example.com")
 	_ = user2
 
 	// User 2 attempts to change phone to User 1's phone
