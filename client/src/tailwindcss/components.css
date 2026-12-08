@@ -255,22 +255,14 @@ body {
 	z-index: 20;
 	height: 3.5rem !important;
 	min-height: 3.5rem !important;
-	--btn-color: var(--surface-chrome-content);
 }
 
-#header :where(.btn-ghost, .btn):not(.menu *) {
-	& {
-		color: var(--surface-chrome-content);
-	}
-
-	&:hover {
-		background-color: var(--surface-chrome-hover);
-		color: #ffffff;
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--surface-chrome-muted);
-		outline-offset: 2px;
+#header :is(.navbar-start, .navbar-end) {
+	:is(&, & > div) > .btn-ghost {
+		@apply text-white border-none;
+		&:hover {
+			@apply bg-teal-700;
+		}
 	}
 }
 
