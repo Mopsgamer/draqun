@@ -1,0 +1,18 @@
+{{- if not . -}}
+<div class="text-xs text-base-content/60">No authentication required.</div>
+{{- else -}}
+<div class="flex flex-col gap-1 text-xs">
+    {{- range .}}
+    {{- if not .Schemes}}
+    <div class="flex items-center gap-1 text-base-content/60"><span class="icon icon-[lucide--lock-open] size-3" aria-hidden="true"></span>No authentication required.</div>
+    {{- else}}
+    <div class="flex flex-wrap items-center gap-1">
+        <span class="icon icon-[lucide--lock] size-3 text-base-content/60" aria-hidden="true"></span>
+        {{- range .Schemes}}
+        <code class="font-mono">{{.Name}}</code>{{if .Scopes}}<span class="text-base-content/60">({{range $i, $s := .Scopes}}{{if $i}}, {{end}}{{$s}}{{end}})</span>{{end}}
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- end}}
+</div>
+{{- end -}}

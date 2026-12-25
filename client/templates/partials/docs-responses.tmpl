@@ -1,0 +1,11 @@
+<div class="flex flex-col gap-2">
+    {{- range .}}
+    <div class="border border-base-content/10 rounded-lg p-3 bg-surface-panel flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-sm font-mono {{if hasPrefix .Status "2"}}badge-success{{else if hasPrefix .Status "3"}}badge-info{{else if hasPrefix .Status "4"}}badge-warning{{else if hasPrefix .Status "5"}}badge-error{{else}}badge-neutral{{end}}">{{.Status}}</span>
+            {{- if .Response.RefName}}<span class="text-xs text-base-content/50">ref: <code>{{.Response.RefName}}</code></span>{{end}}
+        </div>
+        {{- template "partials/docs-response" .Response}}
+    </div>
+    {{- end}}
+</div>

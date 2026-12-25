@@ -1,0 +1,31 @@
+{{- range .}}
+<div class="mt-2 flex flex-col gap-1">
+    <div class="text-xs font-mono font-semibold text-base-content/80">{{.Name}}</div>
+    {{- if .Schema}}
+    <div class="pl-3 border-l border-base-content/10">
+        {{- template "partials/docs-schema" .Schema}}
+    </div>
+    {{- end}}
+    {{- if .Example}}
+    <div><span class="text-xs text-base-content/50">example:</span><pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Example}}</pre></div>
+    {{- end}}
+    {{- range .Examples}}
+    <div class="text-xs">
+        {{- if .Name}}<span class="font-mono font-semibold">{{.Name}}</span>{{end}}
+        {{- if .Summary}} <span class="font-semibold">{{.Summary}}</span>{{end}}
+        {{- if .Description}}<div class="markdown-body">{{markdown .Description}}</div>{{end}}
+        {{- if .Value}}<pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Value}}</pre>{{end}}
+        {{- if .ExternalValue}}<a class="link link-primary break-all" href="{{.ExternalValue}}">{{.ExternalValue}}</a>{{end}}
+    </div>
+    {{- end}}
+    {{- range .Encodings}}
+    <div class="text-xs ml-3 flex flex-col gap-1">
+        <div><span class="text-base-content/50">encoding:</span> <code>{{.Name}}</code>{{if .ContentType}} <span class="text-base-content/50">contentType:</span> <code>{{.ContentType}}</code>{{end}}</div>
+        {{- if .Facets}}<div class="flex flex-wrap gap-x-3 text-base-content/70">{{range .Facets}}<span><span class="text-base-content/50">{{.Label}}:</span> <code>{{.Value}}</code></span>{{end}}</div>{{end}}
+        {{- range .Headers}}
+        <div class="ml-3"><div class="text-xs font-mono font-semibold">{{.Name}}</div>{{template "partials/docs-header" .Header}}</div>
+        {{- end}}
+    </div>
+    {{- end}}
+</div>
+{{- end}}

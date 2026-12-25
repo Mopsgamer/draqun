@@ -1,7 +1,5 @@
 <script>
-    const storedTheme = location.pathname === "/docs"
-        ? "light"
-        : localStorage.getItem("theme") ?? "system";
+    const storedTheme = localStorage.getItem("theme") ?? "system";
     document.documentElement.dataset.theme =
         storedTheme === "dark"
             ? "dark"

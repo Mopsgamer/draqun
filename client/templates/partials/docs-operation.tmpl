@@ -1,0 +1,70 @@
+<details id="{{.Anchor}}" class="bg-surface-card rounded-box border border-base-content/10 overflow-hidden">
+    <summary class="flex flex-wrap items-center gap-2 p-3 cursor-pointer select-none list-none hover:bg-surface-card-hover transition-colors">
+        {{- template "partials/docs-method-badge" .Method}}
+        <code class="font-mono text-sm font-semibold break-all">{{.Path}}</code>
+        {{- if .Summary}}<span class="text-sm text-base-content/70">{{.Summary}}</span>{{end}}
+        {{- if .Deprecated}}<span class="badge badge-error badge-xs">deprecated</span>{{end}}
+    </summary>
+    <div class="border-t border-base-content/10 p-4 flex flex-col gap-4 text-sm">
+        {{- if .Deprecated}}
+        <div class="callout callout-caution text-xs">
+            <div class="callout-header">Deprecated</div>
+            <div class="callout-body">This operation is deprecated and may be removed in a future release.</div>
+        </div>
+        {{- end}}
+        {{- if .Description}}<div class="markdown-body">{{markdown .Description}}</div>{{end}}
+        {{- if or .OperationID .Tags .ExternalDocs}}
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/70">
+            {{- if .OperationID}}<span>Operation ID: <code class="font-mono">{{.OperationID}}</code></span>{{end}}
+            {{- if .Tags}}<span>Tags: {{range $i, $t := .Tags}}{{if $i}}, {{end}}<code>{{$t}}</code>{{end}}</span>{{end}}
+            {{- if .ExternalDocs}}<a class="link link-primary" href="{{.ExternalDocs.URL}}">{{if .ExternalDocs.Description}}{{.ExternalDocs.Description}}{{else}}{{.ExternalDocs.URL}}{{end}}</a>{{end}}
+        </div>
+        {{- end}}
+        {{- if .Servers}}
+        <div class="flex flex-col gap-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Servers</h3>
+            {{- range .Servers}}
+            <div class="text-xs font-mono">{{.URL}}{{if .Description}} <span class="font-sans text-base-content/60">{{.Description}}</span>{{end}}</div>
+            {{- end}}
+        </div>
+        {{- end}}
+        {{- if .Parameters}}
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Parameters</h3>
+            {{- template "partials/docs-parameters" .Parameters}}
+        </div>
+        {{- end}}
+        {{- if .RequestBody}}
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Request Body</h3>
+            {{- template "partials/docs-request-body" .RequestBody}}
+        </div>
+        {{- end}}
+        {{- if .Responses}}
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Responses</h3>
+            {{- template "partials/docs-responses" .Responses}}
+        </div>
+        {{- end}}
+        {{- if .HasSecurity}}
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Security</h3>
+            {{- template "partials/docs-security" .Security}}
+        </div>
+        {{- end}}
+        {{- if .Callbacks}}
+        <div class="flex flex-col gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Callbacks</h3>
+            {{- range .Callbacks}}
+            <div class="border border-base-content/10 rounded-lg p-3 bg-surface-panel flex flex-col gap-2">
+                <div class="font-mono text-xs font-semibold">{{.Name}}</div>
+                {{- range .Entries}}
+                <div class="text-xs"><span class="text-base-content/50">expression:</span> <code>{{.Expression}}</code></div>
+                <div class="flex flex-col gap-2">{{- range .Operations}}{{- template "partials/docs-operation" .}}{{- end}}</div>
+                {{- end}}
+            </div>
+            {{- end}}
+        </div>
+        {{- end}}
+    </div>
+</details>

@@ -1,0 +1,9 @@
+{{- if . -}}
+{{- if .RefName -}}
+{{- if .RefHref}}<a href="{{.RefHref}}" class="link link-primary font-mono">{{.RefName}}</a>{{else}}<code class="font-mono">{{.RefName}}</code>{{end -}}
+{{- if .Cycle}} <span class="text-[0.65rem] text-base-content/50">(recursive)</span>{{end -}}
+{{- else -}}
+<code class="font-mono">{{if .Type}}{{.Type}}{{else}}any{{end}}</code>
+{{- if .Format}} <span class="badge badge-xs badge-ghost">{{.Format}}</span>{{end}}
+{{- end -}}
+{{- end -}}

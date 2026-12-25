@@ -1,0 +1,8 @@
+{{- if . -}}
+{{- if .RefName}}<div class="text-xs text-base-content/50">Reference: <code>{{.RefName}}</code></div>{{end}}
+<div class="flex flex-wrap items-center gap-2 text-xs">
+    {{- if .Required}}<span class="badge badge-warning badge-xs">required</span>{{else}}<span class="text-base-content/50">optional</span>{{end}}
+    {{- if .Description}}<span class="text-base-content/80">{{.Description}}</span>{{end}}
+</div>
+{{- template "partials/docs-content" .Content}}
+{{- end -}}

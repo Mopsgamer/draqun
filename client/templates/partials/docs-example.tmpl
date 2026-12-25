@@ -1,0 +1,7 @@
+{{- if . -}}
+{{- if .RefName}}<div class="text-xs text-base-content/50">Reference: <code>{{.RefName}}</code></div>{{end}}
+{{- if .Summary}}<div class="font-semibold">{{.Summary}}</div>{{end}}
+{{- if .Description}}<div class="markdown-body text-xs">{{markdown .Description}}</div>{{end}}
+{{- if .Value}}<pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Value}}</pre>{{end}}
+{{- if .ExternalValue}}<a class="link link-primary break-all" href="{{.ExternalValue}}">{{.ExternalValue}}</a>{{end}}
+{{- end -}}

@@ -1,0 +1,34 @@
+<div class="border border-base-content/10 rounded-lg p-3 bg-surface-panel flex flex-col gap-1 text-xs">
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+        <span class="badge badge-xs badge-ghost">{{.In}}</span>
+        {{- if .Required}}<span class="badge badge-warning badge-xs">required</span>{{end}}
+        {{- if .Deprecated}}<span class="badge badge-error badge-xs">deprecated</span>{{end}}
+        {{- if .RefName}}<span class="text-base-content/50">ref: <code>{{.RefName}}</code></span>{{end}}
+        <span class="ml-auto">{{template "partials/docs-schema-type" .Schema}}</span>
+    </div>
+    {{- if .Description}}<div class="markdown-body text-xs">{{markdown .Description}}</div>{{end}}
+    {{- template "partials/docs-schema-meta" .Schema}}
+    {{- if .Facets}}
+    <div class="flex flex-wrap gap-x-3 gap-y-1 text-base-content/70">
+        {{- range .Facets}}<span><span class="text-base-content/50">{{.Label}}:</span> <code>{{.Value}}</code></span>{{end}}
+    </div>
+    {{- end}}
+    {{- if .Example}}
+    <div><span class="text-base-content/50">example:</span><pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Example}}</pre></div>
+    {{- end}}
+    {{- range .Examples}}
+    <div>
+        {{- if .Summary}}<span class="font-semibold">{{.Summary}}</span>{{end}}
+        {{- if .Description}}<div class="markdown-body">{{markdown .Description}}</div>{{end}}
+        {{- if .Value}}<pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Value}}</pre>{{end}}
+        {{- if .ExternalValue}}<a class="link link-primary break-all" href="{{.ExternalValue}}">{{.ExternalValue}}</a>{{end}}
+    </div>
+    {{- end}}
+    {{- if .Content}}
+    <div>
+        <div class="text-[0.65rem] uppercase tracking-wider text-base-content/50">Content</div>
+        {{- template "partials/docs-content" .Content}}
+    </div>
+    {{- end}}
+</div>

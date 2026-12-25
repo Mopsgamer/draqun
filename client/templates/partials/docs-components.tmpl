@@ -1,0 +1,106 @@
+{{- range .ComponentGroups}}
+<section id="{{.Anchor}}" class="flex flex-col gap-3">
+    <h2 class="text-lg font-bold flex items-center gap-2">
+        <span class="icon icon-[lucide--braces] size-4 text-base-content/60" aria-hidden="true"></span>
+        {{.Title}}
+    </h2>
+    {{- if .Schemas}}
+    <div class="flex flex-col gap-2">
+        {{- range .Schemas}}{{template "partials/docs-schema-entry" .}}{{end}}
+    </div>
+    {{- end}}
+    {{- if .Responses}}
+    <div class="flex flex-col gap-2">
+        {{- range .Responses}}
+        <details class="bg-surface-card rounded-box border border-base-content/10 overflow-hidden">
+            <summary class="flex flex-wrap items-center gap-2 p-3 cursor-pointer select-none list-none hover:bg-surface-card-hover transition-colors">
+                <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+            </summary>
+            <div class="border-t border-base-content/10 p-4">
+                {{template "partials/docs-response" .Response}}
+            </div>
+        </details>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .Parameters}}
+    <div class="flex flex-col gap-2">
+        {{- range .Parameters}}
+        <div class="flex flex-col gap-1">
+            <div class="text-xs font-mono font-semibold text-base-content/60">{{.Name}}</div>
+            {{template "partials/docs-parameter" .Parameter}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .RequestBodies}}
+    <div class="flex flex-col gap-2">
+        {{- range .RequestBodies}}
+        <details class="bg-surface-card rounded-box border border-base-content/10 overflow-hidden">
+            <summary class="flex flex-wrap items-center gap-2 p-3 cursor-pointer select-none list-none hover:bg-surface-card-hover transition-colors">
+                <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+            </summary>
+            <div class="border-t border-base-content/10 p-4">{{template "partials/docs-request-body" .RequestBody}}</div>
+        </details>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .Headers}}
+    <div class="flex flex-col gap-2">
+        {{- range .Headers}}
+        <div class="border border-base-content/10 rounded-lg p-3 bg-surface-card flex flex-col gap-1 text-xs">
+            <div class="font-mono font-semibold text-sm">{{.Name}}</div>
+            {{template "partials/docs-header" .Header}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .Examples}}
+    <div class="flex flex-col gap-2">
+        {{- range .Examples}}
+        <div class="border border-base-content/10 rounded-lg p-3 bg-surface-card flex flex-col gap-1 text-xs">
+            <div class="font-mono font-semibold text-sm">{{.Name}}</div>
+            {{template "partials/docs-example" .Example}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .Links}}
+    <div class="flex flex-col gap-2">
+        {{- range .Links}}
+        <div class="border border-base-content/10 rounded-lg p-3 bg-surface-card flex flex-col gap-1 text-xs">
+            <div class="font-mono font-semibold text-sm">{{.Name}}</div>
+            {{template "partials/docs-link" .Link}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .Callbacks}}
+    <div class="flex flex-col gap-2">
+        {{- range .Callbacks}}
+        <details class="bg-surface-card rounded-box border border-base-content/10 overflow-hidden">
+            <summary class="flex flex-wrap items-center gap-2 p-3 cursor-pointer select-none list-none hover:bg-surface-card-hover transition-colors">
+                <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+            </summary>
+            <div class="border-t border-base-content/10 p-4 flex flex-col gap-2">
+                {{- range .Entries}}
+                <div class="text-xs"><span class="text-base-content/50">expression:</span> <code>{{.Expression}}</code></div>
+                <div class="flex flex-col gap-2">{{- range .Operations}}{{- template "partials/docs-operation" .}}{{- end}}</div>
+                {{- end}}
+            </div>
+        </details>
+        {{- end}}
+    </div>
+    {{- end}}
+    {{- if .PathItems}}
+    <div class="flex flex-col gap-2">
+        {{- range .PathItems}}
+        <div class="flex flex-col gap-2">
+            <div class="text-sm font-mono font-semibold">{{.Name}}</div>
+            {{- range .Operations}}{{- template "partials/docs-operation" .}}{{- end}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+</section>
+{{- end}}

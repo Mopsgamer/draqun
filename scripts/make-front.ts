@@ -26,7 +26,6 @@ async function buildJs(
 ): Promise<TaskRunnerReturn> {
 	const entryPoints = [
 		"client/src/ts/app.ts",
-		"client/src/ts/docs.ts",
 		"client/src/ts/homepage.ts",
 		"client/src/ts/main.ts",
 		"client/src/ts/hmr.ts",
@@ -150,10 +149,6 @@ async function buildCss(
 		{
 			in: "client/src/tailwindcss/homepage.css",
 			out: path.join(distFolder, "static/css/homepage.css"),
-		},
-		{
-			in: "client/src/tailwindcss/docs.css",
-			out: path.join(distFolder, "static/css/docs.css"),
 		},
 	];
 

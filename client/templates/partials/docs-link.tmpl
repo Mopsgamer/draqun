@@ -1,0 +1,8 @@
+{{- if . -}}
+{{- if .Description}}<div class="markdown-body text-xs">{{markdown .Description}}</div>{{end}}
+{{- if .OperationID}}<div class="text-xs"><span class="text-base-content/50">operationId:</span> <code>{{.OperationID}}</code></div>{{end}}
+{{- if .OperationRef}}<div class="text-xs"><span class="text-base-content/50">operationRef:</span> <code>{{.OperationRef}}</code></div>{{end}}
+{{- if .Parameters}}<div class="text-xs flex flex-wrap gap-x-3"><span class="text-base-content/50">parameters:</span> {{range .Parameters}}<span><code>{{.Label}}</code> {{.Value}}</span>{{end}}</div>{{end}}
+{{- if .RequestBody}}<div class="text-xs"><span class="text-base-content/50">requestBody:</span><pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.RequestBody}}</pre></div>{{end}}
+{{- if .Server}}<div class="text-xs"><span class="text-base-content/50">server:</span> <code>{{.Server.URL}}</code>{{if .Server.Description}} {{.Server.Description}}{{end}}</div>{{end}}
+{{- end -}}

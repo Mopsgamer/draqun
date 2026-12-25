@@ -1,0 +1,32 @@
+<div class="flex flex-col gap-2">
+    {{- range .}}
+    <div id="{{.Anchor}}" class="border border-base-content/10 rounded-lg p-3 bg-surface-card flex flex-col gap-1 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+            {{- if .Scheme.Type}}<span class="badge badge-xs badge-ghost">{{.Scheme.Type}}</span>{{end}}
+            {{- if .Scheme.RefName}}<span class="text-base-content/50">ref: <code>{{.Scheme.RefName}}</code></span>{{end}}
+        </div>
+        {{- if .Scheme.Description}}<div class="markdown-body text-xs">{{markdown .Scheme.Description}}</div>{{end}}
+        {{- if .Scheme.Name}}<div><span class="text-base-content/50">name:</span> <code>{{.Scheme.Name}}</code></div>{{end}}
+        {{- if .Scheme.In}}<div><span class="text-base-content/50">in:</span> <code>{{.Scheme.In}}</code></div>{{end}}
+        {{- if .Scheme.Scheme}}<div><span class="text-base-content/50">scheme:</span> <code>{{.Scheme.Scheme}}</code></div>{{end}}
+        {{- if .Scheme.BearerFormat}}<div><span class="text-base-content/50">bearerFormat:</span> <code>{{.Scheme.BearerFormat}}</code></div>{{end}}
+        {{- if .Scheme.OpenIDConnectURL}}<div><span class="text-base-content/50">openIdConnectUrl:</span> <code>{{.Scheme.OpenIDConnectURL}}</code></div>{{end}}
+        {{- range .Scheme.Flows}}
+        <div class="mt-1 border-l border-base-content/10 pl-3 flex flex-col gap-1">
+            <div class="font-semibold">{{.Name}}</div>
+            {{- if .AuthorizationURL}}<div><span class="text-base-content/50">authorizationUrl:</span> <code>{{.AuthorizationURL}}</code></div>{{end}}
+            {{- if .TokenURL}}<div><span class="text-base-content/50">tokenUrl:</span> <code>{{.TokenURL}}</code></div>{{end}}
+            {{- if .RefreshURL}}<div><span class="text-base-content/50">refreshUrl:</span> <code>{{.RefreshURL}}</code></div>{{end}}
+            {{- if .Scopes}}
+            <div><span class="text-base-content/50">scopes:</span>
+                <div class="ml-3 flex flex-col gap-0.5">
+                    {{- range .Scopes}}<div><code>{{.Key}}</code>{{if .Value}} — {{.Value}}{{end}}</div>{{end}}
+                </div>
+            </div>
+            {{- end}}
+        </div>
+        {{- end}}
+    </div>
+    {{- end}}
+</div>

@@ -70,9 +70,6 @@ func MapPage(ctx fiber.Ctx, bind fiber.Map) fiber.Map {
 	if strings.HasPrefix(path, "/app") {
 		stylesheets = []string{"/static/css/main.css"}
 		scripts = []string{"/static/js/app.js"}
-	} else if strings.HasPrefix(path, "/docs") {
-		stylesheets = []string{"/static/css/main.css", "/static/css/docs.css"}
-		scripts = []string{"/static/js/docs.js"}
 	} else if path == "/" {
 		stylesheets = []string{"/static/css/main.css", "/static/css/homepage.css"}
 		scripts = []string{"/static/js/homepage.js"}

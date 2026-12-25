@@ -1,0 +1,6 @@
+{{- if . -}}
+<div class="flex flex-col gap-1">
+    <div class="text-xs">{{template "partials/docs-schema-type" .}}</div>
+    {{- template "partials/docs-schema-meta" .}}
+</div>
+{{- end -}}

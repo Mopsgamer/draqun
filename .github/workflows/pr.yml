@@ -46,7 +46,6 @@ jobs:
              - '**/*.svg'
              - '**/*.html'
              - '**/*.tmpl'
-             - 'client/src/assets/swagger.yaml'
              - 'client/**'
              - 'scripts/**'
             markdown:

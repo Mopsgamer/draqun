@@ -1,0 +1,121 @@
+{{- if . -}}
+{{- if .Title}}<div class="font-semibold text-sm">{{.Title}}</div>{{end}}
+{{- if .Description}}<div class="markdown-body text-xs">{{markdown .Description}}</div>{{end}}
+{{- if or .Deprecated .ReadOnly .WriteOnly}}
+<div class="flex flex-wrap gap-1">
+    {{- if .Deprecated}}<span class="badge badge-error badge-xs">deprecated</span>{{end}}
+    {{- if .ReadOnly}}<span class="badge badge-ghost badge-xs">read-only</span>{{end}}
+    {{- if .WriteOnly}}<span class="badge badge-ghost badge-xs">write-only</span>{{end}}
+</div>
+{{- end}}
+{{- if .Enum}}
+<div class="text-xs mt-1"><span class="text-base-content/50">enum:</span> {{range $i, $e := .Enum}}{{if $i}}, {{end}}<code>{{$e}}</code>{{end}}</div>
+{{- end}}
+{{- if .Const}}
+<div class="text-xs mt-1"><span class="text-base-content/50">const:</span> <code>{{.Const}}</code></div>
+{{- end}}
+{{- if .Default}}
+<div class="text-xs mt-1"><span class="text-base-content/50">default:</span> <code>{{.Default}}</code></div>
+{{- end}}
+{{- if .Example}}
+<div class="text-xs mt-1"><span class="text-base-content/50">example:</span><pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.Example}}</pre></div>
+{{- end}}
+{{- range .Examples}}
+<div class="text-xs mt-1"><span class="text-base-content/50">example:</span><pre class="font-mono text-xs bg-surface-inset p-2 rounded mt-1 overflow-x-auto">{{.}}</pre></div>
+{{- end}}
+{{- if .Facets}}
+<div class="text-xs mt-1 flex flex-wrap gap-x-3 gap-y-1 text-base-content/70">
+    {{- range .Facets}}<span><span class="text-base-content/50">{{.Label}}:</span> <code>{{.Value}}</code></span>{{end}}
+</div>
+{{- end}}
+{{- if .AdditionalProperties}}
+<div class="text-xs mt-1">
+    <span class="text-base-content/50">additionalProperties:</span>
+    {{- if .AdditionalProperties.Schema}}
+        <div class="ml-3">{{template "partials/docs-schema" .AdditionalProperties.Schema}}</div>
+    {{- else}}
+        <code>{{.AdditionalProperties.Allowed}}</code>
+    {{- end}}
+</div>
+{{- end}}
+{{- if .Items}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">Items</div>
+    <div class="ml-3">{{template "partials/docs-schema" .Items}}</div>
+</div>
+{{- end}}
+{{- if .PrefixItems}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">Prefix Items</div>
+    <div class="ml-3 flex flex-col gap-2">{{range .PrefixItems}}{{template "partials/docs-schema" .}}{{end}}</div>
+</div>
+{{- end}}
+{{- if .AllOf}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">allOf</div>
+    <div class="ml-3 flex flex-col gap-2">{{range .AllOf}}{{template "partials/docs-schema" .}}{{end}}</div>
+</div>
+{{- end}}
+{{- if .OneOf}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">oneOf</div>
+    <div class="ml-3 flex flex-col gap-2">{{range .OneOf}}{{template "partials/docs-schema" .}}{{end}}</div>
+</div>
+{{- end}}
+{{- if .AnyOf}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">anyOf</div>
+    <div class="ml-3 flex flex-col gap-2">{{range .AnyOf}}{{template "partials/docs-schema" .}}{{end}}</div>
+</div>
+{{- end}}
+{{- if .Not}}
+<div class="text-xs mt-2">
+    <div class="text-base-content/50 uppercase tracking-wider text-[0.65rem]">not</div>
+    <div class="ml-3">{{template "partials/docs-schema" .Not}}</div>
+</div>
+{{- end}}
+{{- if .Discriminator}}
+<div class="text-xs mt-1">
+    <span class="text-base-content/50">discriminator:</span> <code>{{.Discriminator.PropertyName}}</code>
+    {{- if .Discriminator.Mapping}}
+    <div class="ml-3 flex flex-col gap-0.5">{{range .Discriminator.Mapping}}<div><code>{{.Key}}</code> → <code>{{.Value}}</code></div>{{end}}</div>
+    {{- end}}
+</div>
+{{- end}}
+{{- if .XML}}
+<div class="text-xs mt-1 flex flex-wrap gap-x-3 text-base-content/70">
+    {{- if .XML.Name}}<span><span class="text-base-content/50">xml.name:</span> <code>{{.XML.Name}}</code></span>{{end}}
+    {{- if .XML.Namespace}}<span><span class="text-base-content/50">xml.namespace:</span> <code>{{.XML.Namespace}}</code></span>{{end}}
+    {{- if .XML.Prefix}}<span><span class="text-base-content/50">xml.prefix:</span> <code>{{.XML.Prefix}}</code></span>{{end}}
+    {{- if .XML.Attribute}}<span><span class="text-base-content/50">xml.attribute:</span> <code>true</code></span>{{end}}
+    {{- if .XML.Wrapped}}<span><span class="text-base-content/50">xml.wrapped:</span> <code>true</code></span>{{end}}
+</div>
+{{- end}}
+{{- if .ExternalDocs}}
+<div class="text-xs mt-1"><a class="link link-primary" href="{{.ExternalDocs.URL}}">{{if .ExternalDocs.Description}}{{.ExternalDocs.Description}}{{else}}{{.ExternalDocs.URL}}{{end}}</a></div>
+{{- end}}
+{{- if .Properties}}
+<div class="mt-2 overflow-x-auto border border-base-content/10 rounded-lg">
+    <table class="table table-xs w-full">
+        <thead>
+            <tr class="text-[0.65rem] uppercase tracking-wider">
+                <th>Property</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Properties}}
+            <tr>
+                <td class="font-mono font-semibold align-top">{{.Name}}</td>
+                <td class="align-top">{{template "partials/docs-schema-type" .Schema}}</td>
+                <td class="align-top">{{if .Required}}<span class="badge badge-warning badge-xs">required</span>{{else}}<span class="text-base-content/50 text-[0.65rem]">optional</span>{{end}}</td>
+                <td class="align-top">{{template "partials/docs-schema-meta" .Schema}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+</div>
+{{- end}}
+{{- end -}}

@@ -1,1 +1,135 @@
-<div id="swagger-ui"></div>
+{{- with .Docs -}}
+<div class="p-page flex flex-col gap-6">
+    <section class="bg-surface-card rounded-box border border-base-content/10 p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <span class="icon icon-[lucide--book-open-text] size-6" aria-hidden="true"></span>
+                {{.Title}}
+            </h1>
+            {{- if .Version}}<span class="badge badge-primary badge-sm font-mono">{{.Version}}</span>{{end}}
+            {{- if .OASVersion}}<span class="badge badge-outline badge-sm font-mono">OAS {{.OASVersion}}</span>{{end}}
+        </div>
+        {{- if .Summary}}<p class="text-base-content/80">{{.Summary}}</p>{{end}}
+        {{- if .Description}}<div class="markdown-body text-base-content/80">{{markdown .Description}}</div>{{end}}
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/70">
+            <a class="link link-primary font-mono" href="/docs/swagger.yaml">/docs/swagger.yaml</a>
+            {{- if .TermsOfService}}<a class="link" href="{{.TermsOfService}}">Terms of Service</a>{{end}}
+            {{- with .Contact}}
+                {{- if .Name}}<span>Contact: {{.Name}}</span>{{end}}
+                {{- if .URL}}<a class="link" href="{{.URL}}">{{.URL}}</a>{{end}}
+                {{- if .Email}}<a class="link" href="mailto:{{.Email}}">{{.Email}}</a>{{end}}
+            {{- end}}
+            {{- with .License}}
+                <span>License:
+                    {{- if .URL}} <a class="link" href="{{.URL}}">{{.Name}}</a>{{else}} {{.Name}}{{end}}
+                    {{- if .Identifier}} <span class="font-mono">({{.Identifier}})</span>{{end}}
+                </span>
+            {{- end}}
+        </div>
+        {{- if .JSONSchemaDialect}}<div class="text-xs text-base-content/60 font-mono">JSON Schema dialect: {{.JSONSchemaDialect}}</div>{{end}}
+        {{- if .ExternalDocs}}
+        <div class="text-xs">
+            <a class="link link-primary" href="{{.ExternalDocs.URL}}">
+                {{- if .ExternalDocs.Description}}{{.ExternalDocs.Description}}{{else}}{{.ExternalDocs.URL}}{{end -}}
+            </a>
+        </div>
+        {{- end}}
+    </section>
+
+    {{- if .Servers}}
+    <section class="bg-surface-card rounded-box border border-base-content/10 p-4 flex flex-col gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Servers</h2>
+        {{- range .Servers}}
+        <div class="flex flex-col gap-1 text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="icon icon-[lucide--server] size-4 text-base-content/60" aria-hidden="true"></span>
+                <span class="font-mono">{{.URL}}</span>
+                {{- if .Description}}<span class="text-xs text-base-content/60">{{.Description}}</span>{{end}}
+            </div>
+            {{- range .Variables}}
+            <div class="ml-6 text-xs text-base-content/70 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="font-mono font-semibold">{{.Key}}</span>
+                <span>default: <span class="font-mono">{{.Value.Default}}</span></span>
+                {{- if .Value.Description}}<span>{{.Value.Description}}</span>{{end}}
+                {{- if .Value.Enum}}<span>enum: {{range $i, $e := .Value.Enum}}{{if $i}}, {{end}}<code>{{$e}}</code>{{end}}</span>{{end}}
+            </div>
+            {{- end}}
+        </div>
+        {{- end}}
+    </section>
+    {{- end}}
+
+    {{- if .SecuritySchemes}}
+    <section class="flex flex-col gap-2">
+        <h2 class="text-lg font-bold flex items-center gap-2">
+            <span class="icon icon-[lucide--shield-check] size-4 text-base-content/60" aria-hidden="true"></span>
+            Authentication
+        </h2>
+        {{- template "partials/docs-security-schemes" .SecuritySchemes}}
+    </section>
+    {{- end}}
+
+    {{- if .HasSecurity}}
+    <section class="bg-surface-card rounded-box border border-base-content/10 p-4 flex flex-col gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/60">Global Security</h2>
+        {{- template "partials/docs-security" .Security}}
+    </section>
+    {{- end}}
+
+    {{- if .TagGroups}}
+    <nav class="flex flex-wrap gap-2 text-xs" aria-label="Sections">
+        {{- range .TagGroups}}
+        <a class="btn btn-xs btn-ghost border border-base-content/10" href="#{{.Anchor}}">{{.Name}}</a>
+        {{- end}}
+        {{- if .Webhooks}}<a class="btn btn-xs btn-ghost border border-base-content/10" href="#webhooks">Webhooks</a>{{end}}
+        {{- range .ComponentGroups}}<a class="btn btn-xs btn-ghost border border-base-content/10" href="#{{.Anchor}}">{{.Title}}</a>{{end}}
+    </nav>
+    {{- end}}
+
+    {{- range .TagGroups}}
+    <section id="{{.Anchor}}" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+                <span class="icon icon-[lucide--tag] size-4 text-base-content/60" aria-hidden="true"></span>
+                {{.Name}}
+            </h2>
+            {{- if .Description}}<div class="markdown-body text-sm text-base-content/70">{{markdown .Description}}</div>{{end}}
+            {{- if .ExternalDocs}}
+            <a class="link link-primary text-xs" href="{{.ExternalDocs.URL}}">{{if .ExternalDocs.Description}}{{.ExternalDocs.Description}}{{else}}{{.ExternalDocs.URL}}{{end}}</a>
+            {{- end}}
+        </div>
+        <div class="flex flex-col gap-2">
+            {{- range .Operations}}
+            {{- template "partials/docs-operation" .}}
+            {{- end}}
+        </div>
+    </section>
+    {{- end}}
+
+    {{- if .Webhooks}}
+    <section id="webhooks" class="flex flex-col gap-3">
+        <h2 class="text-lg font-bold flex items-center gap-2">
+            <span class="icon icon-[lucide--webhook] size-4 text-base-content/60" aria-hidden="true"></span>
+            Webhooks
+        </h2>
+        {{- range .Webhooks}}
+        <div class="flex flex-col gap-2">
+            <div class="text-sm font-mono font-semibold">{{.Name}}</div>
+            {{- range .Operations}}
+            {{- template "partials/docs-operation" .}}
+            {{- end}}
+        </div>
+        {{- end}}
+    </section>
+    {{- end}}
+
+    {{- if .ComponentGroups}}
+    {{- template "partials/docs-components" .}}
+    {{- end}}
+
+    <div class="text-xs text-base-content/50 flex flex-wrap gap-x-4 gap-y-1">
+        <span>{{.OperationCount}} operations</span>
+        <span>{{.SchemaCount}} schemas</span>
+    </div>
+</div>
+{{- end -}}

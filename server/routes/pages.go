@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/Mopsgamer/draqun/server/docs"
 	"github.com/Mopsgamer/draqun/server/htmx"
 	"github.com/Mopsgamer/draqun/server/model"
 	"github.com/Mopsgamer/draqun/server/perms"
@@ -85,7 +86,19 @@ func RoutePages(app *fiber.App) {
 	app.Get(
 		"/docs",
 		func(ctx fiber.Ctx) error {
-			return htmx.TryRenderPage(ctx, "docs", MapPage(ctx, fiber.Map{"Title": "Docs"}), "partials/main")
+			page := docs.Page()
+			title := "Docs"
+			if page.Title != "" {
+				title = page.Title
+			}
+			return htmx.TryRenderPage(ctx, "docs", MapPage(ctx, fiber.Map{"Title": title, "Docs": page}), "partials/main")
+		},
+	)
+	app.Get(
+		"/docs/swagger.yaml",
+		func(ctx fiber.Ctx) error {
+			ctx.Set(fiber.HeaderContentType, "application/yaml; charset=utf-8")
+			return ctx.Send(docs.Raw())
 		},
 	)
 	app.Get(

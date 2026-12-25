@@ -17,10 +17,6 @@ function isTheme(theme: unknown): theme is Theme {
  * If no theme is set, defaults to 'system'.
  */
 function getTheme(): Theme {
-	if (location.pathname === "/docs") {
-		return Theme.light;
-	}
-
 	const theme = localStorage.getItem("theme") ?? Theme.system;
 	if (!isTheme(theme)) {
 		return Theme.system;
@@ -33,9 +29,7 @@ function getTheme(): Theme {
  * Set the theme in localStorage and apply it to the document body.
  */
 function setTheme(theme: Theme): void {
-	if (location.pathname !== "/docs") {
-		localStorage.setItem("theme", theme);
-	}
+	localStorage.setItem("theme", theme);
 
 	if (theme === Theme.system) {
 		const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;

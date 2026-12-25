@@ -1,0 +1,11 @@
+<details id="{{.Anchor}}" class="bg-surface-card rounded-box border border-base-content/10 overflow-hidden">
+    <summary class="flex flex-wrap items-center gap-2 p-3 cursor-pointer select-none list-none hover:bg-surface-card-hover transition-colors">
+        <span class="icon icon-[lucide--box] size-4 text-base-content/60" aria-hidden="true"></span>
+        <span class="font-mono font-semibold text-sm">{{.Name}}</span>
+        <span class="text-xs text-base-content/50">{{template "partials/docs-schema-type" .Schema}}</span>
+        {{- if .Schema.Deprecated}}<span class="badge badge-error badge-xs">deprecated</span>{{end}}
+    </summary>
+    <div class="border-t border-base-content/10 p-4">
+        {{- template "partials/docs-schema" .Schema}}
+    </div>
+</details>
