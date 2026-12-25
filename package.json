@@ -17,8 +17,8 @@
 		"release": "bun run scripts/release.ts"
 	},
 	"dependencies": {
-		"@iconify-json/lucide": "^1.2.165",
-		"@iconify-json/simple-icons": "^1.2.106",
+		"@iconify-json/lucide": "^1.2.169",
+		"@iconify-json/simple-icons": "^1.2.107",
 		"@iconify/tailwind4": "^1.2.3",
 		"@jsr/m234__logger": "^3.0.8",
 		"@jsr/std__dotenv": "^0.225.8",
@@ -32,7 +32,7 @@
 		"htmx-ext-ws": "^2.0.4",
 		"htmx.org": "^2.0.11",
 		"is-ci": "^4.1.0",
-		"postcss": "^8.5.34",
+		"postcss": "^8.5.35",
 		"semver": "^7.8.6",
 		"swagger-ui-dist": "^5.36.0",
 		"tailwindcss": "^4.3.5",
