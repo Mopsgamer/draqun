@@ -2,17 +2,24 @@ package session
 
 import (
 	"encoding/json"
+	"errors"
 	"sync"
 
-	"github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 )
 
+const (
+	WSKindGroup         = "group"
+	WSKindNotifications = "notifications"
+)
+
 type ControllerWs struct {
-	Conn    *websocket.Conn
+	Conn    *WSConn
 	App     *fiber.App
 	IP      string
 	GroupId uint64
+	UserId  uint64
+	Kind    string
 
 	MessageType int
 	Message     []byte
@@ -20,6 +27,7 @@ type ControllerWs struct {
 	dataToFlush []byte
 	Closed      bool
 	Subs        []EventPick
+	handoff     bool
 	mu          sync.Mutex
 }
 
@@ -32,6 +40,13 @@ func New(ctx fiber.Ctx) *ControllerWs {
 	return &ws
 }
 
+func NewAdopted(app *fiber.App, ip string) *ControllerWs {
+	return &ControllerWs{
+		App: app,
+		IP:  ip,
+	}
+}
+
 func (ws *ControllerWs) GetMessageJSON(out any) error {
 	return json.Unmarshal(ws.Message, out)
 }
@@ -41,6 +56,20 @@ func (ws *ControllerWs) IsClosed() bool {
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
 	return ws.Closed
+}
+
+// MarkHandoff marks the connection as being transferred to a new process.
+func (ws *ControllerWs) MarkHandoff() {
+	ws.mu.Lock()
+	ws.handoff = true
+	ws.mu.Unlock()
+}
+
+// IsHandoff reports whether the connection is being transferred.
+func (ws *ControllerWs) IsHandoff() bool {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	return ws.handoff
 }
 
 // Close marks the connection as closed and closes the underlying socket.
@@ -58,9 +87,12 @@ func (ws *ControllerWs) Close() {
 func (ws *ControllerWs) Push(data string) {
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
+	if ws.Closed || ws.handoff {
+		return
+	}
 	ws.dataToFlush = append(ws.dataToFlush, []byte(data)...)
-	if ws.Conn != nil && !ws.Closed {
-		_ = ws.Conn.WriteMessage(websocket.TextMessage, ws.dataToFlush)
+	if ws.Conn != nil {
+		_ = ws.Conn.WriteMessage(WSMessageText, ws.dataToFlush)
 		ws.dataToFlush = []byte("")
 	}
 }
@@ -69,7 +101,10 @@ func (ws *ControllerWs) Push(data string) {
 func (ws *ControllerWs) Flush() error {
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
-	err := ws.Conn.WriteMessage(websocket.TextMessage, ws.dataToFlush)
+	if ws.Conn == nil {
+		return errors.New("websocket connection is not ready")
+	}
+	err := ws.Conn.WriteMessage(WSMessageText, ws.dataToFlush)
 	if err != nil {
 		return err
 	}

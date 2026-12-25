@@ -155,11 +155,17 @@ Keep this file updated.
 | Rendering & HTMX     | `server/render/render.go`, `server/htmx/`                                             |
 | Styles               | `client/src/tailwindcss/components.css`                                               |
 | Native Client        | `native/app.json`, `native/src/main.zig`                                              |
-| Upgrades & Shutdown  | `server/serve.go`, `server/upgrade.go`, `scripts/upgrade.ts`                          |
+| Upgrades & Shutdown  | `server/serve.go`, `server/upgrade.go`, `server/handoff*.go`, `server/session/wsconn*.go`, `scripts/upgrade.ts` |
 
 ## 8. Graceful Shutdown & Upgrades
 
 - The server listens through `tableflip` (Unix only) and stores its PID in `PID_FILE` (default `draqun.pid`).
-- `SIGHUP` starts a new process from the binary on disk with the inherited listener. The child writes its PID and notifies the old process, which closes WebSockets/collab sessions, calls `app.ShutdownWithTimeout(...)` to drain in-flight requests, closes the DB, and exits.
 - `SIGINT`/`SIGTERM` stop the server gracefully. `draqun upgrade` (or `bun run upgrade`) rebuilds the binary and sends `SIGHUP` to the running server.
+- **Seamless `SIGHUP` upgrade (Unix)**:
+  - The old process waits until `session.WebRTCHub` has zero active peer connections. During that wait new WebRTC offers are frozen (`TryBeginDrain`) and the `/collab/signal` route returns `503`; `client/src/ts/collab-rtc.ts` retries. Active calls continue on the old process until they end.
+  - Once idle, the old process sets `DRAQUN_HANDOFF_SOCKET` and calls `upg.Upgrade()`. Existing WebSocket connections stay open.
+  - After the child reports ready, the old process calls `app.ShutdownWithTimeout(...)` (drains HTTP only) and hands off: collaboration sessions (`CollabHub.MarshalState`) plus pending disconnect timers, then every WebSocket socket descriptor (`SCM_RIGHTS`, with buffered prefix bytes) over the Unix socket. It then exits.
+  - The child creates the handoff listener before `upg.Ready()` and closes `session.UpgradeGate`, which holds all HTTP requests until the handoff is complete. It restores collab state, adopts WebSockets into the normal handlers via `server/routes/websocket.go` (`AdoptGroupWebSocket`, `AdoptNotificationsWebSocket`), re-arms pending disconnects, and opens the gate.
+  - WebSockets use the in-tree server codec `server/session/wsconn.go` (`session.UpgradeWS`) instead of `contrib/websocket`, so the codec can pause its read loop, report buffered unread bytes, and expose the raw socket descriptor. `app.Server().KeepHijackedConns = true` keeps hijacked sockets open across handler return.
+  - The child started from an older binary without `DRAQUN_HANDOFF_SOCKET` starts normally (no gate, no handoff), so the first upgrade from a previous version still works with a normal reconnect.
 - Windows does not support listener handoff via `SIGHUP`; `bun run upgrade` keeps the stop-and-restart fallback there.

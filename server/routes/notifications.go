@@ -1,14 +1,11 @@
 package routes
 
 import (
-	"time"
-
 	"github.com/Mopsgamer/draqun/server/htmx"
 	"github.com/Mopsgamer/draqun/server/model"
 	"github.com/Mopsgamer/draqun/server/perms"
 	"github.com/Mopsgamer/draqun/server/render"
 	"github.com/Mopsgamer/draqun/server/session"
-	"github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 )
 
@@ -18,34 +15,10 @@ func RouteNotifications(app *fiber.App) fiber.Router {
 			user := fiber.Locals[model.User](ctx, perms.LocalAuth)
 			ctxWs := session.New(ctx)
 
-			return websocket.New(func(conn *websocket.Conn) {
-				defer session.TrackWebSocketHandler()()
+			return session.UpgradeWS(ctx, func(conn *session.WSConn) {
 				ctxWs.Conn = conn
-				session.UserSessionMap.Connect(user.Id, ctxWs)
-				BroadcastUserPresenceUpdate(app, user.Id)
-				defer func() {
-					session.UserSessionMap.Close(user.Id, ctxWs)
-					BroadcastUserPresenceUpdate(app, user.Id)
-					ctxWs.Close()
-				}()
-				for !ctxWs.IsClosed() {
-					messageType, message, err := ctxWs.Conn.ReadMessage()
-					if err != nil {
-						break
-					}
-
-					start := time.Now()
-					ctxWs.MessageType = messageType
-					ctxWs.Message = message
-					err = ctxWs.Flush()
-
-					logWS(start, err, ctxWs)
-
-					if err != nil {
-						break
-					}
-				}
-			})(ctx)
+				serveNotificationsWebSocket(app, user, ctxWs, wsServeOptions{})
+			})
 		}).
 		Get("", func(ctx fiber.Ctx) error {
 			user := fiber.Locals[model.User](ctx, perms.LocalAuth)

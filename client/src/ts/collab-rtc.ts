@@ -412,18 +412,39 @@ async function negotiateWebRTC(
 		videoMids[source] = mid;
 	}
 
-	const res = await fetch(`/groups/${groupId}/collab/signal`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			channel_id: parseInt(channelId, 10),
-			subchannel_name: subchannelName || "1",
-			sdp: peerConnection.localDescription?.sdp,
-			type: peerConnection.localDescription?.type,
-			video_mids: videoMids,
-		}),
+	const body = JSON.stringify({
+		channel_id: parseInt(channelId, 10),
+		subchannel_name: subchannelName || "1",
+		sdp: peerConnection.localDescription?.sdp,
+		type: peerConnection.localDescription?.type,
+		video_mids: videoMids,
 	});
 
+	// During a seamless server upgrade the old process answers 503 while it
+	// waits for active calls to end, and the new process is briefly unavailable.
+	let res: Response | null = null;
+	let lastError: unknown = null;
+	for (let attempt = 0; attempt < 120; attempt++) {
+		try {
+			res = await fetch(`/groups/${groupId}/collab/signal`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body,
+			});
+		} catch (error) {
+			lastError = error;
+			res = null;
+		}
+		if (res && res.status !== 503) break;
+		if (res) await res.text().catch(() => "");
+		await new Promise((resolve) => setTimeout(resolve, 250));
+	}
+
+	if (!res) {
+		throw new Error(
+			`WebRTC signaling failed: ${lastError instanceof Error ? lastError.message : "network error"}`,
+		);
+	}
 	if (!res.ok) {
 		throw new Error(
 			`WebRTC signaling failed (${res.status}): ${await res.text()}`,

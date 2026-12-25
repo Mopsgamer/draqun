@@ -19,7 +19,6 @@ import (
 const (
 	upgradeCommand      = "upgrade"
 	upgradeTimeout      = 30 * time.Second
-	upgradeWaitTimeout  = upgradeTimeout + 10*time.Second
 	upgradePollInterval = 100 * time.Millisecond
 )
 
@@ -49,15 +48,24 @@ func runUpgradeCommand(embedFS fs.FS) error {
 	}
 
 	log.Infof("Sent SIGHUP to server process %d, waiting for the new process...", oldPID)
-	deadline := time.Now().Add(upgradeWaitTimeout)
+	lastLog := time.Now()
 	for {
 		newPID, err := readPIDFile(pidPath)
 		if err == nil && newPID != oldPID {
 			log.Infof("Server upgraded: PID %d -> %d", oldPID, newPID)
 			return nil
 		}
-		if time.Now().After(deadline) {
-			return fmt.Errorf("timed out waiting for the upgraded process to become ready")
+		if !processAlive(oldPID) {
+			// The PID file may have been updated right before the old process exited.
+			if newPID, err := readPIDFile(pidPath); err == nil && newPID != oldPID {
+				log.Infof("Server upgraded: PID %d -> %d", oldPID, newPID)
+				return nil
+			}
+			return fmt.Errorf("server process %d exited before the upgraded process became ready", oldPID)
+		}
+		if time.Since(lastLog) >= 5*time.Second {
+			log.Infof("Waiting for server process %d to finish active calls and start the new process...", oldPID)
+			lastLog = time.Now()
 		}
 		time.Sleep(upgradePollInterval)
 	}

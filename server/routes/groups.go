@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"mime/multipart"
@@ -17,7 +18,6 @@ import (
 	"github.com/Mopsgamer/draqun/server/render"
 	"github.com/Mopsgamer/draqun/server/session"
 	"github.com/doug-martin/goqu/v9"
-	"github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 
 	"github.com/pion/webrtc/v4"
@@ -2073,48 +2073,13 @@ func RouteGroups(app *fiber.App) fiber.Router {
 			perms.RequirePerm("group_id", model.PermNameRead),
 			func(ctx fiber.Ctx) error {
 				group := fiber.Locals[model.Group](ctx, perms.LocalGroup)
-				ctxWs := session.New(ctx)
-				ctxWs.GroupId = group.Id
 				user := fiber.Locals[model.User](ctx, perms.LocalAuth)
+				ctxWs := session.New(ctx)
 
-				return websocket.New(func(conn *websocket.Conn) {
-					defer session.TrackWebSocketHandler()()
+				return session.UpgradeWS(ctx, func(conn *session.WSConn) {
 					ctxWs.Conn = conn
-					session.UserSessionMap.Connect(user.Id, ctxWs)
-					broadcastGroupMembersUpdate(app, group)
-					defer func() {
-						session.UserSessionMap.Close(user.Id, ctxWs)
-						if !session.UserSessionMap.IsOnline(user.Id) {
-							session.UserSessionMap.ScheduleDisconnect(user.Id, session.UserDisconnectGracePeriod, func() {
-								session.CollabHub.DisconnectAll(user.Id)
-								session.WebRTCHub.Close(user.Id)
-								if err := model.DeleteAllUserCollabSessions(user.Id); err != nil {
-									slog.Error("failed to delete disconnected collaboration sessions", "user_id", user.Id, "error", err)
-								}
-								broadcastGroupChannelsUpdate(app, group)
-							})
-						}
-						broadcastGroupMembersUpdate(app, group)
-					}()
-					for !ctxWs.IsClosed() {
-						messageType, message, err := ctxWs.Conn.ReadMessage()
-						if err != nil {
-							break
-						}
-
-						start := time.Now()
-						ctxWs.MessageType = messageType
-						ctxWs.Message = message
-						err = ctxWs.Flush()
-
-						logWS(start, err, ctxWs)
-
-						if err != nil {
-							break
-						}
-					}
-					ctxWs.Close()
-				})(ctx)
+					serveGroupWebSocket(app, group, user, ctxWs, wsServeOptions{})
+				})
 			},
 		).
 		Post("/:group_id/collab/channels/:channel_id/join",
@@ -2288,6 +2253,9 @@ func RouteGroups(app *fiber.App) fiber.Router {
 					offer,
 				)
 				if err != nil {
+					if errors.Is(err, session.ErrUpgradeInProgress) {
+						return ctx.Status(fiber.StatusServiceUnavailable).SendString(err.Error())
+					}
 					return ctx.Status(fiber.StatusInternalServerError).SendString(err.Error())
 				}
 
@@ -2737,7 +2705,7 @@ func broadcastGroupMembersUpdate(app *fiber.App, group model.Group) {
 	buf, err := render.RenderBuffer(app, "partials/chat-members", fiber.Map{
 		"Group":             group,
 		"MemberList":        memberList,
-		"MembersPage":       1,
+		"MembersPage":       uint(1),
 		"MembersPagination": MembersPagination,
 	})
 	if err != nil {
@@ -2767,7 +2735,7 @@ func broadcastGroupMemberLeave(app *fiber.App, group model.Group, userId uint64)
 	buf, err := render.RenderBuffer(app, "partials/chat-members", fiber.Map{
 		"Group":             group,
 		"MemberList":        memberList,
-		"MembersPage":       1,
+		"MembersPage":       uint(1),
 		"MembersPagination": MembersPagination,
 	})
 	if err != nil {

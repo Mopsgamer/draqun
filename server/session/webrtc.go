@@ -30,6 +30,7 @@ type webRTCHub struct {
 	mu         sync.RWMutex
 	clients    map[uint64]*WebRTCClient // Key: userId
 	generation map[uint64]uint64
+	draining   bool
 }
 
 var WebRTCHub = &webRTCHub{
@@ -45,12 +46,45 @@ var webrtcConfig = webrtc.Configuration{
 	},
 }
 
+// ActiveCount returns the number of active WebRTC peer connections.
+func (h *webRTCHub) ActiveCount() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.clients)
+}
+
+// TryBeginDrain freezes new WebRTC offers if there are no active calls.
+// It returns false while any call is still active.
+func (h *webRTCHub) TryBeginDrain() bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.clients) > 0 {
+		return false
+	}
+	h.draining = true
+	return true
+}
+
+// CancelDrain re-allows WebRTC offers after a failed upgrade attempt.
+func (h *webRTCHub) CancelDrain() {
+	h.mu.Lock()
+	h.draining = false
+	h.mu.Unlock()
+}
+
 func (h *webRTCHub) HandleOffer(
 	userId, groupId, channelId uint64,
 	subchannel string,
 	videoMids map[string]string,
 	offer webrtc.SessionDescription,
 ) (*webrtc.SessionDescription, error) {
+	h.mu.RLock()
+	draining := h.draining
+	h.mu.RUnlock()
+	if draining {
+		return nil, ErrUpgradeInProgress
+	}
+
 	midSources := make(map[string]string, len(videoSourceTypes))
 	for _, source := range videoSourceTypes {
 		mid, ok := videoMids[source]
@@ -359,6 +393,11 @@ func (h *webRTCHub) HandleOffer(
 		_ = peerConnection.Close()
 		return nil, errors.New("collaboration offer was superseded")
 	}
+	if h.draining {
+		h.mu.Unlock()
+		_ = peerConnection.Close()
+		return nil, ErrUpgradeInProgress
+	}
 	h.clients[userId] = client
 
 	type keyframeRequest struct {
@@ -490,6 +529,7 @@ func (h *webRTCHub) CloseAll() {
 	h.mu.Lock()
 	clients := h.clients
 	h.clients = make(map[uint64]*WebRTCClient)
+	h.draining = false
 	for userId := range clients {
 		h.generation[userId]++
 	}

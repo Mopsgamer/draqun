@@ -1,13 +1,16 @@
 package internal
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -75,6 +78,19 @@ func runServer(app *fiber.App) error {
 		defer upg.Stop()
 	}
 
+	// A process started by tableflip as an upgrade child holds HTTP requests
+	// until the old process hands over WebSockets and collaboration state.
+	if upg != nil && upg.HasParent() {
+		if path := os.Getenv(handoffSocketEnv); path != "" {
+			session.UpgradeGate.Close()
+			if err := startUpgradeHandoffReceiver(app, path); err != nil {
+				return fmt.Errorf("start upgrade handoff receiver: %w", err)
+			}
+		} else {
+			log.Infof("Starting as an upgrade child from an older version (no realtime handoff).")
+		}
+	}
+
 	ln, err := openListener(upg)
 	if err != nil {
 		return err
@@ -116,35 +132,111 @@ func runServer(app *fiber.App) error {
 		exitC = upg.Exit()
 	}
 
+	upgradeCtx, cancelUpgrade := context.WithCancel(context.Background())
+	defer cancelUpgrade()
+	var upgradePending atomic.Bool
+
+	requestUpgrade := func() {
+		if upg == nil {
+			log.Warnf("Upgrade is not supported on this platform.")
+			return
+		}
+		if !upgradePending.CompareAndSwap(false, true) {
+			log.Warnf("An upgrade is already waiting for active collaboration calls to finish.")
+			return
+		}
+		go func() {
+			defer upgradePending.Store(false)
+
+			if n := session.WebRTCHub.ActiveCount(); n > 0 {
+				log.Infof("Upgrade requested; waiting for %d active collaboration call(s) to finish...", n)
+			}
+			if !waitForCollabIdle(upgradeCtx) {
+				return
+			}
+			if upgradeCtx.Err() != nil {
+				session.WebRTCHub.CancelDrain()
+				return
+			}
+
+			path := filepath.Join(os.TempDir(), fmt.Sprintf("draqun-upgrade-%d.sock", os.Getpid()))
+			_ = os.Remove(path)
+			if err := os.Setenv(handoffSocketEnv, path); err != nil {
+				log.Errorf("Cannot prepare upgrade handoff socket: %v", err)
+				session.WebRTCHub.CancelDrain()
+				return
+			}
+			log.Infof("Starting the new process...")
+			if err := upg.Upgrade(); err != nil {
+				log.Errorf("Upgrade failed, keeping the current process running: %v", err)
+				session.WebRTCHub.CancelDrain()
+				_ = os.Remove(path)
+			}
+		}()
+	}
+
 	for {
 		select {
 		case err := <-serveErr:
 			return err
 		case sig := <-sigCh:
 			if sig == syscall.SIGHUP {
-				if upg == nil {
-					log.Warnf("Upgrade is not supported on this platform.")
-					continue
-				}
-				go func() {
-					log.Infof("Received SIGHUP, starting upgrade...")
-					if err := upg.Upgrade(); err != nil {
-						log.Errorf("Upgrade failed, keeping the current process running: %v", err)
-					}
-				}()
+				requestUpgrade()
 				continue
 			}
 
 			log.Infof("Received signal %q, shutting down...", sig)
+			cancelUpgrade()
 			if upg != nil {
 				upg.Stop()
 			}
 			return shutdownApp(app)
 		case <-exitC:
-			log.Infof("New process is ready, shutting down the old process...")
-			return shutdownApp(app)
+			log.Infof("New process is ready, draining HTTP requests...")
+			cancelUpgrade()
+			return finishUpgrade(app)
 		}
 	}
+}
+
+// waitForCollabIdle blocks until no WebRTC call is active, then freezes new
+// offers so the old process cannot start another call before cutover. It
+// returns false if the context is cancelled.
+func waitForCollabIdle(ctx context.Context) bool {
+	lastLog := time.Now()
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		default:
+		}
+		if session.WebRTCHub.TryBeginDrain() {
+			return true
+		}
+		if time.Since(lastLog) >= 10*time.Second {
+			log.Infof("Still waiting for %d active collaboration call(s) to finish...", session.WebRTCHub.ActiveCount())
+			lastLog = time.Now()
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+}
+
+// finishUpgrade stops accepting HTTP connections, lets in-flight HTTP requests
+// finish, then transfers WebSockets and collaboration state to the child.
+func finishUpgrade(app *fiber.App) error {
+	shutdownErr := app.ShutdownWithTimeout(shutdownTimeout)
+	if shutdownErr != nil {
+		log.Warnf("Graceful HTTP shutdown timed out: %v", shutdownErr)
+	}
+
+	if err := performUpgradeHandoff(os.Getenv(handoffSocketEnv)); err != nil {
+		log.Errorf("Failed to hand off realtime state to the new process: %v", err)
+	}
+	return nil
 }
 
 func openListener(upg *tableflip.Upgrader) (net.Listener, error) {

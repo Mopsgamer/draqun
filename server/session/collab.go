@@ -1,6 +1,7 @@
 package session
 
 import (
+	"encoding/json"
 	"sort"
 	"strconv"
 	"sync"
@@ -359,6 +360,50 @@ func (h *collabHub) LeaveChannel(userId uint64, channelId uint64) *UserCollabSes
 	}
 
 	return sess
+}
+
+// MarshalState serializes all in-memory collaboration sessions for process
+// handoff during an upgrade.
+func (h *collabHub) MarshalState() ([]byte, error) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return json.Marshal(h.sessions)
+}
+
+// RestoreState replaces the in-memory collaboration sessions with a snapshot
+// produced by MarshalState.
+func (h *collabHub) RestoreState(data []byte) error {
+	sessions := make(map[uint64]*UserCollabSession)
+	if len(data) > 0 {
+		if err := json.Unmarshal(data, &sessions); err != nil {
+			return err
+		}
+	}
+	for userId, sess := range sessions {
+		if sess == nil {
+			delete(sessions, userId)
+			continue
+		}
+		if sess.Channels == nil {
+			sess.Channels = make(map[uint64]*CollabChannelSession)
+		}
+		if sess.UserMutes == nil {
+			sess.UserMutes = make(map[uint64]bool)
+		}
+		for chId, ch := range sess.Channels {
+			if ch == nil {
+				delete(sess.Channels, chId)
+				continue
+			}
+			if ch.Participants == nil {
+				ch.Participants = make(map[uint64]*CollabParticipant)
+			}
+		}
+	}
+	h.mu.Lock()
+	h.sessions = sessions
+	h.mu.Unlock()
+	return nil
 }
 
 func (h *collabHub) DisconnectAll(userId uint64) {

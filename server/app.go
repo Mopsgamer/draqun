@@ -14,6 +14,7 @@ import (
 	"github.com/Mopsgamer/draqun/server/htmx"
 	"github.com/Mopsgamer/draqun/server/model"
 	"github.com/Mopsgamer/draqun/server/routes"
+	"github.com/Mopsgamer/draqun/server/session"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/logger"
@@ -91,11 +92,24 @@ func newApp(embedFS fs.FS, clientEmbedded, requestLogging, reloadTemplates bool)
 		},
 	})
 
+	// Hijacked WebSocket connections survive handler return so they can be
+	// parked and handed to a new process during an upgrade.
+	app.Server().KeepHijackedConns = true
+
 	if requestLogging {
 		app.Use(logger.New(logger.Config{
 			ForceColors: true,
 		}))
 	}
+
+	// On a freshly upgraded child process, hold requests until the old process
+	// finishes handing over WebSockets and collaboration state.
+	app.Use(func(ctx fiber.Ctx) error {
+		if !session.UpgradeGate.Wait(handoffWaitTimeout + 5*time.Second) {
+			return ctx.Status(fiber.StatusServiceUnavailable).SendString("Server upgrade is in progress; retry shortly.")
+		}
+		return ctx.Next()
+	})
 
 	app.Use(func(ctx fiber.Ctx) error {
 		start := time.Now()
