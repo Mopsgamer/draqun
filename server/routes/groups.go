@@ -2096,7 +2096,7 @@ func RouteGroups(app *fiber.App) fiber.Router {
 						}
 						broadcastGroupMembersUpdate(app, group)
 					}()
-					for !ctxWs.Closed {
+					for !ctxWs.IsClosed() {
 						messageType, message, err := ctxWs.Conn.ReadMessage()
 						if err != nil {
 							break
@@ -2113,8 +2113,7 @@ func RouteGroups(app *fiber.App) fiber.Router {
 							break
 						}
 					}
-					ctxWs.Closed = true
-					_ = ctxWs.Conn.Close()
+					ctxWs.Close()
 				})(ctx)
 			},
 		).

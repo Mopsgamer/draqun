@@ -27,6 +27,28 @@ func WaitForWebSocketHandlers() {
 	webSocketHandlers.Wait()
 }
 
+// CloseAllConnections closes every active WebSocket connection and clears pending disconnects.
+func CloseAllConnections() {
+	sessionMu.Lock()
+	var all []*ControllerWs
+	for userId, list := range UserSessionMap {
+		all = append(all, list...)
+		delete(UserSessionMap, userId)
+	}
+	sessionMu.Unlock()
+
+	disconnectMu.Lock()
+	for userId, timer := range pendingDisconnects {
+		timer.Stop()
+		delete(pendingDisconnects, userId)
+	}
+	disconnectMu.Unlock()
+
+	for _, ws := range all {
+		ws.Close()
+	}
+}
+
 // Push data for each connection by user id.
 func (conns *userSessionMap) Push(data string, pick EventPick) {
 	sessionMu.RLock()

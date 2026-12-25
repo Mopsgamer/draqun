@@ -542,6 +542,12 @@ func (h *collabHub) ToggleChannelOutput(userId uint64, channelId uint64) *UserCo
 	return sess
 }
 
+func (h *collabHub) CloseAll() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.sessions = make(map[uint64]*UserCollabSession)
+}
+
 func (h *collabHub) ToggleUserMute(userId uint64, targetUserId uint64) *UserCollabSession {
 	h.mu.Lock()
 	defer h.mu.Unlock()

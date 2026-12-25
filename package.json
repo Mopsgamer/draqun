@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "bun run scripts/dev.ts",
-		"prod": "bun run scripts/prod.ts",
+		"upgrade": "bun run scripts/upgrade.ts",
 		"front": "bun run scripts/make-front.ts",
 		"back": "bun run scripts/make-back.ts",
 		"back:cross": "bun run scripts/make-back-cross.ts",

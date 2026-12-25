@@ -46,7 +46,8 @@ var (
 	GitJson      GitInfo
 	GoMod        modfile.File
 
-	DBPath string
+	DBPath  string
+	PIDFile string
 )
 
 type PackageJson struct {
@@ -111,6 +112,10 @@ PORT=3000
 # local sqlite database file path
 # default: app_data.db
 DB_PATH=app_data.db
+
+# server process ID file used by the upgrade command
+# default: draqun.pid
+PID_FILE=draqun.pid
 `
 	tempFile, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+"-*")
 	if err != nil {
@@ -162,6 +167,7 @@ func LoadEnv(embedFS fs.FS) (errEnv error) {
 	Port = getenvString("PORT", "3000")
 
 	DBPath = getenvString("DB_PATH", "app_data.db")
+	PIDFile = getenvString("PID_FILE", "draqun.pid")
 	return errEnv
 }
 

@@ -12,3 +12,4 @@ client/static
 uploads
 .env
 *.db
+*.pid

@@ -59,6 +59,12 @@ func LoadDB() error {
 		return err
 	}
 
+	// Wait for the old process to release the database during a zero-downtime upgrade.
+	if _, err := Sqlx.Exec("PRAGMA busy_timeout = 5000"); err != nil {
+		_ = Sqlx.Close()
+		return err
+	}
+
 	Goqu = goqu.New("sqlite3", Sqlx)
 
 	if err := initSchema(); err != nil {

@@ -15,6 +15,7 @@ ignore (
 
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
+	github.com/cloudflare/tableflip v1.2.3
 	github.com/doug-martin/goqu/v9 v9.27.1
 	github.com/fasthttp/websocket v1.5.12
 	github.com/fatih/color v1.19.0

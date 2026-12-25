@@ -155,3 +155,11 @@ Keep this file updated.
 | Rendering & HTMX     | `server/render/render.go`, `server/htmx/`                                             |
 | Styles               | `client/src/tailwindcss/components.css`                                               |
 | Native Client        | `native/app.json`, `native/src/main.zig`                                              |
+| Upgrades & Shutdown  | `server/serve.go`, `server/upgrade.go`, `scripts/upgrade.ts`                          |
+
+## 8. Graceful Shutdown & Upgrades
+
+- The server listens through `tableflip` (Unix only) and stores its PID in `PID_FILE` (default `draqun.pid`).
+- `SIGHUP` starts a new process from the binary on disk with the inherited listener. The child writes its PID and notifies the old process, which closes WebSockets/collab sessions, calls `app.ShutdownWithTimeout(...)` to drain in-flight requests, closes the DB, and exits.
+- `SIGINT`/`SIGTERM` stop the server gracefully. `draqun upgrade` (or `bun run upgrade`) rebuilds the binary and sends `SIGHUP` to the running server.
+- Windows does not support listener handoff via `SIGHUP`; `bun run upgrade` keeps the stop-and-restart fallback there.

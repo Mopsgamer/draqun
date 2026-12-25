@@ -26,10 +26,9 @@ func RouteNotifications(app *fiber.App) fiber.Router {
 				defer func() {
 					session.UserSessionMap.Close(user.Id, ctxWs)
 					BroadcastUserPresenceUpdate(app, user.Id)
-					ctxWs.Closed = true
-					_ = ctxWs.Conn.Close()
+					ctxWs.Close()
 				}()
-				for !ctxWs.Closed {
+				for !ctxWs.IsClosed() {
 					messageType, message, err := ctxWs.Conn.ReadMessage()
 					if err != nil {
 						break

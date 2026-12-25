@@ -36,6 +36,24 @@ func (ws *ControllerWs) GetMessageJSON(out any) error {
 	return json.Unmarshal(ws.Message, out)
 }
 
+// IsClosed reports whether the connection was closed.
+func (ws *ControllerWs) IsClosed() bool {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	return ws.Closed
+}
+
+// Close marks the connection as closed and closes the underlying socket.
+func (ws *ControllerWs) Close() {
+	ws.mu.Lock()
+	ws.Closed = true
+	conn := ws.Conn
+	ws.mu.Unlock()
+	if conn != nil {
+		_ = conn.Close()
+	}
+}
+
 // Append new flushing data.
 func (ws *ControllerWs) Push(data string) {
 	ws.mu.Lock()

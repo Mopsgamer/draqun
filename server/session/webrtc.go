@@ -486,6 +486,22 @@ func forwardVideoFeedback(h *webRTCHub, receiver *WebRTCClient, source string, p
 	}
 }
 
+func (h *webRTCHub) CloseAll() {
+	h.mu.Lock()
+	clients := h.clients
+	h.clients = make(map[uint64]*WebRTCClient)
+	for userId := range clients {
+		h.generation[userId]++
+	}
+	h.mu.Unlock()
+
+	for _, client := range clients {
+		if client != nil && client.PeerConnection != nil {
+			_ = client.PeerConnection.Close()
+		}
+	}
+}
+
 func (h *webRTCHub) Close(userId uint64) {
 	h.mu.Lock()
 	h.generation[userId]++

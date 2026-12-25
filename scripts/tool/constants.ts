@@ -42,4 +42,5 @@ export enum envKeys {
 
 	PORT = "PORT",
 	DB_PATH = "DB_PATH",
+	PID_FILE = "PID_FILE",
 }
